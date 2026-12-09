@@ -13,6 +13,8 @@ One repository, two applications:
 | `backend/` | Node.js + Express REST API | 4000 |
 | PostgreSQL | Database | 5432 |
 
+The interface is a responsive dashboard app with a separate workspace for each role: tenants (rental passport, sharing and privacy), owners and managers (properties, tenancies, performance reports, lender preview), lenders (authorized summaries), reviewers (evidence queue, dispute decisions) and a full **admin portal** (users and identity checks, one-time passwords, consents, filterable and exportable audit log, ledger integrity).
+
 The browser only talks to Next.js. Next.js forwards every `/api/*` request to the backend, so the session cookie stays first-party and no CORS is needed.
 
 ## Modules
@@ -33,7 +35,7 @@ The browser only talks to Next.js. Next.js forwards every `/api/*` request to th
 ## Technical challenges demonstrated
 
 - **Two-party verification.** A tenancy or payment entered by one side becomes verified only when the *other* side confirms it, or a reviewer accepts uploaded evidence. The creator cannot confirm their own record. Each record shows its level: self-reported, confirmed, evidence reviewed, or disputed.
-- **Consent-based, time-limited sharing.** A tenant grants a named landlord or lender access for 1–90 days, can withdraw it at any time, and sees every view in "Activity on my data". Owners grant lenders access to an aggregate portfolio summary in the same way.
+- **Consent-based, time-limited sharing.** A tenant grants a named landlord or lender access for 1–90 days, can withdraw it at any time, and sees every view under "Who looked". Owners grant lenders access to an aggregate portfolio summary in the same way.
 - **Tamper-evident history.** Every version of every record is appended to `record_versions`, each entry holding the SHA-256 hash of the previous one. Database triggers block `UPDATE`/`DELETE` on the ledger and audit log, and **Integrity** re-verifies the chain.
 - **Fair payment performance.** Each month's rent is a charge. It is on time if instalments reach the full amount by the due date plus grace days (or an agreed arrangement date); otherwise late, partial or unpaid. Months not yet past their deadline are not counted, and disputed months are excluded. The system shows facts, never a single opaque score.
 - **Security.** bcrypt passwords, AES-256-GCM encryption of national IDs, session regeneration on login, CSRF tokens, login rate limiting, Helmet headers, object-level access checks on every record, upload type checks by file content, parameterized SQL.
@@ -97,7 +99,81 @@ npm test
 
 They cover payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
 
-## Production build
+## Deploying to Vercel with Neon
+
+The repository deploys as **two Vercel projects** from the same Git repository, plus one **Neon** database.
+
+```
+Browser ──► frontend (Next.js, Vercel)  ──/api/*──►  backend (Express as a Vercel function)  ──►  Neon Postgres
+```
+
+The browser only ever talks to the frontend domain, so the session cookie is first-party.
+
+### 1. Create the Neon database
+
+1. Create a project at [neon.tech](https://neon.tech) (pick the region closest to your Vercel region).
+2. Copy the **pooled** connection string (the host contains `-pooler`). It ends in `?sslmode=require`.
+
+### 2. Create the tables (and the demo data) from your machine
+
+Generate two secrets once and keep them; you will paste the same values into Vercel:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Put them in `backend/.env` together with the Neon string:
+
+```
+DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require
+DATA_KEY=<first value>
+SESSION_SECRET=<second value>
+```
+
+Then:
+
+```bash
+npm run migrate
+```
+
+```bash
+npm run seed
+```
+
+`seed` loads the simulated demo accounts and **erases existing data**: skip it for a real deployment and create the first administrator with the seed's `admin@demo.rw`, or change its password immediately after signing in.
+
+### 3. Deploy the backend
+
+New Vercel project → import this repository → **Root Directory: `backend`** (framework preset: *Other*). Environment variables:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL` | the Neon pooled connection string |
+| `DATA_KEY` | the same 64-hex value used when seeding |
+| `SESSION_SECRET` | the same 64-hex value |
+| `NODE_ENV` | `production` |
+
+`backend/vercel.json` routes every request to `api/index.js` (the Express app). Check it with `https://<backend>.vercel.app/api/auth/me`, which should return JSON.
+
+### 4. Deploy the frontend
+
+New Vercel project → same repository → **Root Directory: `frontend`** (framework preset: *Next.js*). Environment variable:
+
+| Name | Value |
+|---|---|
+| `BACKEND_URL` | the backend's URL, e.g. `https://rental-passport-api.vercel.app` (no trailing slash) |
+
+`BACKEND_URL` is read when the frontend is built: redeploy the frontend if you change it.
+
+Open the frontend URL and sign in with a demo account.
+
+### Notes
+
+- Evidence files are stored in Postgres (`BYTEA`, max 4 MB each), so nothing is written to the function's disk.
+- Sessions live in the `session` table; login throttling is also database-backed, so it works across function instances.
+- The function uses a small connection pool (3), which suits Neon's pooled endpoint.
+
+## Running in production elsewhere
 
 ```bash
 npm run build
@@ -107,7 +183,7 @@ npm run build
 npm start
 ```
 
-Serve over HTTPS behind a reverse proxy and set `NODE_ENV=production` for the backend so cookies are marked Secure. Set `BACKEND_URL` for the frontend if the API is not on `localhost:4000`.
+Serve over HTTPS behind a reverse proxy, set `NODE_ENV=production`, `DATA_KEY` and `SESSION_SECRET` for the backend, and `BACKEND_URL` for the frontend if the API is not on `localhost:4000`.
 
 ## API overview
 
@@ -115,7 +191,7 @@ All endpoints are under `/api`, return JSON, and require the `X-CSRF-Token` head
 
 | Area | Endpoints |
 |---|---|
-| Auth | `GET /auth/me`, `POST /auth/login`, `POST /auth/register`, `POST /auth/logout` |
+| Auth | `GET /auth/me`, `POST /auth/login`, `POST /auth/register`, `POST /auth/logout`, `POST /auth/password`, `POST /auth/profile` |
 | Properties | `GET/POST /properties`, `GET /properties/:id`, `POST /properties/:id/units`, `POST /properties/:id/managers`, `DELETE /properties/:id/managers/:mid` |
 | Tenancies | `GET /tenancies`, `POST /properties/:id/tenancies`, `GET /units`, `POST /tenancies/claim`, `GET /tenancies/:id`, `POST /tenancies/:id/confirm`, `POST /tenancies/:id/end` |
 | Payments | `POST /tenancies/:id/payments`, `POST /payments/:id/confirm`, `POST /charges/:id/arrangement` |
@@ -123,7 +199,7 @@ All endpoints are under `/api`, return JSON, and require the `X-CSRF-Token` head
 | Disputes | `POST /records/:type/:id/disputes`, `GET /disputes`, `GET /disputes/:id`, `POST /disputes/:id/resolve` |
 | Consent | `GET/POST /consents`, `POST /consents/:id/revoke`, `GET /history`, `GET /shared`, `GET /shared/history/:tenantId`, `GET /shared/portfolio/:ownerId` |
 | Reports | `GET /reports`, `GET /reports/property/:id`, `GET /reports/lender-preview`, `GET /dashboard` |
-| Admin | `GET /admin/users`, `POST /admin/users/:id/identity`, `POST /admin/users/:id/role`, `POST /admin/users/:id/active`, `GET /admin/audit`, `GET /admin/integrity` |
+| Admin | `GET /admin/stats`, `GET/POST /admin/users`, `POST /admin/users/:id/identity`, `/role`, `/active`, `/reset-password`, `GET /admin/consents`, `GET /admin/audit`, `GET /admin/integrity` |
 
 ## Scope and open questions
 

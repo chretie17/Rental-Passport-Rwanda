@@ -81,7 +81,7 @@ module.exports = ({ db }) => {
     const side = await tenancySide(db, req.user, tenancy);
     if (!dispute || !side) throw new HttpError(404, 'Dispute not found.');
     const versions = await historyOf(db, dispute.entity_type, dispute.entity_id);
-    const evidence = await db.many(`SELECT * FROM evidence WHERE entity_type=$1 AND entity_id=$2 ORDER BY id`, [dispute.entity_type, dispute.entity_id]);
+    const evidence = await db.many(`SELECT id, original_name, mime, status, description, created_at FROM evidence WHERE entity_type=$1 AND entity_id=$2 ORDER BY id`, [dispute.entity_type, dispute.entity_id]);
     res.json({ dispute, record, tenancy, side, versions, evidence, canResolve: req.user.role === 'reviewer' && dispute.status === 'open' });
   });
 

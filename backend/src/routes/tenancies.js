@@ -112,7 +112,7 @@ module.exports = ({ db }) => {
     const { tenancy, side } = await loadTenancyFor(req);
     const perf = await tenancyPerformance(db, tenancy);
     const evidence = await db.many(
-      `SELECT e.*, u.full_name AS uploader FROM evidence e JOIN users u ON u.id=e.uploaded_by
+      `SELECT e.id, e.entity_type, e.entity_id, e.original_name, e.mime, e.size_bytes, e.description, e.status, e.created_at, u.full_name AS uploader FROM evidence e JOIN users u ON u.id=e.uploaded_by
        WHERE (e.entity_type='tenancy' AND e.entity_id=$1)
           OR (e.entity_type='payment' AND e.entity_id IN (SELECT id FROM payments WHERE tenancy_id=$1)) ORDER BY e.id`, [tenancy.id]);
     const disputes = await db.many(

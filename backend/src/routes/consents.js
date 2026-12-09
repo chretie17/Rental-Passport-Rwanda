@@ -22,6 +22,7 @@ async function lenderSummary(db, ownerId) {
 function lenderView(perf) {
   return {
     totals: perf.totals,
+    series: perf.series,
     disputedItems: perf.disputedItems,
     properties: perf.properties.map((p) => ({
       name: p.property.name, district: p.property.district, units: p.units.length, totals: p.totals,

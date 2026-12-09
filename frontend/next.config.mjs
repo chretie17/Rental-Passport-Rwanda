@@ -1,7 +1,12 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const backend = process.env.BACKEND_URL || 'http://localhost:4000';
 
 const nextConfig = {
+  // This app has its own lockfile inside a monorepo; keep Turbopack rooted here.
+  turbopack: { root: dirname(fileURLToPath(import.meta.url)) },
   // The browser only talks to Next.js; /api/* is proxied to the Express backend,
   // so the session cookie stays first-party and no CORS is needed.
   async rewrites() {

@@ -16,7 +16,8 @@ function wrap(runner) {
 }
 
 function createDb(connectionString) {
-  const pool = new Pool({ connectionString });
+  // Small pool on serverless (each function instance holds its own). Use Neon's pooled connection string.
+  const pool = new Pool({ connectionString, max: process.env.VERCEL ? 3 : 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
   const db = wrap(pool);
   db.pool = pool;
 

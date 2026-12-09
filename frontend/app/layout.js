@@ -1,19 +1,18 @@
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import './globals.css';
-import { AuthProvider } from '@/components/AuthProvider';
-import Shell from '@/components/Shell';
+import Providers from '@/components/Providers';
 
 export const metadata = {
-  title: 'Rental Passport Rwanda',
-  description: 'Verified rental history and property performance assessment system',
+  title: { default: 'Rental Passport Rwanda', template: '%s · Rental Passport Rwanda' },
+  description: 'Verified rental histories, tenant-controlled sharing and property performance for Rwanda.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body>
-        <AuthProvider>
-          <Shell>{children}</Shell>
-        </AuthProvider>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="min-h-screen font-sans">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

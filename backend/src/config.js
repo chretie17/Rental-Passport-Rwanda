@@ -10,9 +10,12 @@ function loadEnvFile(file) {
   }
 }
 
-// Secrets: taken from the environment, or generated once and kept in data/ (git-ignored).
+const HOSTED = !!process.env.VERCEL || process.env.NODE_ENV === 'production';
+
+// Secrets: taken from the environment. In local development only, they are generated once into data/ (git-ignored).
 function secret(name, dataDir) {
   if (process.env[name]) return process.env[name];
+  if (HOSTED) throw new Error(`${name} must be set as an environment variable (64 hex characters). Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`);
   fs.mkdirSync(dataDir, { recursive: true });
   const file = path.join(dataDir, `${name.toLowerCase()}.txt`);
   if (!fs.existsSync(file)) fs.writeFileSync(file, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
@@ -22,18 +25,18 @@ function secret(name, dataDir) {
 function loadConfig(overrides = {}) {
   loadEnvFile(path.join(__dirname, '..', '.env'));
   const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+  if (!process.env.DATABASE_URL && HOSTED) throw new Error('DATABASE_URL must be set (your Neon connection string).');
   const config = {
     port: parseInt(process.env.PORT || '4000', 10),
     databaseUrl: process.env.DATABASE_URL || 'postgres://rp:rp@localhost:5432/rental_passport',
-    production: process.env.NODE_ENV === 'production',
+    production: HOSTED,
+    serverless: !!process.env.VERCEL,
     dataDir,
-    uploadDir: path.join(dataDir, 'uploads'),
     sessionSecret: secret('SESSION_SECRET', dataDir),
     dataKey: Buffer.from(secret('DATA_KEY', dataDir), 'hex'),
     ...overrides,
   };
   if (config.dataKey.length !== 32) throw new Error('DATA_KEY must be 64 hex characters (32 bytes)');
-  fs.mkdirSync(config.uploadDir, { recursive: true });
   return config;
 }
 

@@ -1,12 +1,9 @@
-const fs = require('fs');
-const path = require('path');
 const express = require('express');
 const multer = require('multer');
 const { requireLogin, requireRole, requireConfirmed, bad } = require('../middleware');
 const { getTenancy, tenancySide } = require('../lib/access');
 const { appendVersion } = require('../lib/ledger');
 const { audit, notify } = require('../lib/audit');
-const { randomToken } = require('../lib/security');
 const { str, int, oneOf, HttpError } = require('../lib/validate');
 
 // Accept only PDF, PNG and JPEG, checked by content (magic bytes), not by the browser's claim.
@@ -17,9 +14,9 @@ function sniff(buf) {
   return null;
 }
 
-module.exports = ({ db, config }) => {
+module.exports = ({ db }) => {
   const r = express.Router();
-  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 10 } });
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 10 } });
 
   // Resolve the tenancy behind a tenancy or payment record.
   async function tenancyOf(entityType, entityId) {
@@ -35,13 +32,11 @@ module.exports = ({ db, config }) => {
     const side = await tenancySide(db, req.user, tenancy);
     if (!tenancy || !['tenant', 'landlord'].includes(side)) throw new HttpError(404, 'Record not found.');
     const kind = req.file ? sniff(req.file.buffer) : null;
-    if (!kind) bad('Attach a PDF, PNG or JPEG file (5 MB maximum).');
-    const stored = randomToken(16) + kind.ext;
-    fs.writeFileSync(path.join(config.uploadDir, stored), req.file.buffer, { mode: 0o600 });
+    if (!kind) bad('Attach a PDF, PNG or JPEG file (4 MB maximum).');
     const ev = await db.one(
-      `INSERT INTO evidence (entity_type, entity_id, stored_name, original_name, mime, size_bytes, description, uploaded_by)
+      `INSERT INTO evidence (entity_type, entity_id, content, original_name, mime, size_bytes, description, uploaded_by)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-      [entityType, entityId, stored, str(req.file.originalname, 120) || 'evidence', kind.mime, req.file.size,
+      [entityType, entityId, req.file.buffer, str(req.file.originalname, 120) || 'evidence', kind.mime, req.file.size,
         str(req.body.description, 300) || null, req.user.id]);
     await audit(db, req, 'evidence_upload', { entityType, entityId, subjectId: tenancy.tenant_id, details: { evidence: ev.id } });
     const reviewers = await db.many(`SELECT id FROM users WHERE role='reviewer' AND active`);
@@ -55,15 +50,18 @@ module.exports = ({ db, config }) => {
     const side = await tenancySide(db, req.user, tenancy);
     if (!ev || !side) throw new HttpError(404, 'File not found.');
     await audit(db, req, 'evidence_view', { entityType: ev.entity_type, entityId: ev.entity_id, subjectId: tenancy.tenant_id, details: { evidence: ev.id } });
+    const ext = { 'application/pdf': '.pdf', 'image/png': '.png', 'image/jpeg': '.jpg' }[ev.mime];
     res.set('Content-Type', ev.mime);
-    res.set('Content-Disposition', `inline; filename="evidence-${ev.id}${path.extname(ev.stored_name)}"`);
-    res.set('X-Content-Type-Options', 'nosniff');
-    res.sendFile(path.join(config.uploadDir, ev.stored_name));
+    res.set('Content-Disposition', `inline; filename="evidence-${ev.id}${ext}"`);
+    res.set('Cache-Control', 'private, no-store');
+    res.send(ev.content);
   });
 
   r.get('/review', requireRole('reviewer', 'admin'), async (req, res) => {
     const evidence = await db.many(
-      `SELECT e.*, u.full_name AS uploader FROM evidence e JOIN users u ON u.id=e.uploaded_by WHERE e.status='pending' ORDER BY e.id`);
+      `SELECT e.id, e.entity_type, e.entity_id, e.original_name, e.mime, e.size_bytes, e.description, e.status, e.created_at,
+              e.uploaded_by, u.full_name AS uploader
+       FROM evidence e JOIN users u ON u.id=e.uploaded_by WHERE e.status='pending' ORDER BY e.id`);
     for (const e of evidence) e.tenancy = await tenancyOf(e.entity_type, e.entity_id);
     const disputes = await db.many(
       `SELECT d.*, u.full_name AS raised_by_name FROM disputes d JOIN users u ON u.id=d.raised_by WHERE d.status='open' ORDER BY d.id`);
@@ -71,7 +69,7 @@ module.exports = ({ db, config }) => {
   });
 
   r.post('/evidence/:id/review', requireRole('reviewer'), requireConfirmed, async (req, res) => {
-    const ev = await db.one(`SELECT * FROM evidence WHERE id=$1 AND status='pending'`, [int(req.params.id)]);
+    const ev = await db.one(`SELECT id, entity_type, entity_id, uploaded_by, original_name FROM evidence WHERE id=$1 AND status='pending'`, [int(req.params.id)]);
     if (!ev) throw new HttpError(404, 'Evidence not found or already reviewed.');
     const decision = oneOf(req.body.decision, ['accepted', 'rejected']);
     if (!decision) throw new HttpError(400, 'Choose accept or reject.');

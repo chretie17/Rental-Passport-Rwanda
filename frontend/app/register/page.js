@@ -1,28 +1,68 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { UserPlus, IdCard, Building2, Users, Landmark } from 'lucide-react';
+import AuthLayout from '@/components/AuthLayout';
 import { api } from '@/lib/api';
-import { Form } from '@/components/ui';
-import { ROLE } from '@/lib/format';
+import { useToast } from '@/components/Providers';
+import { Button, cx } from '@/components/ui';
+
+const ROLES = [
+  ['tenant', 'Tenant', 'Build your verified rental history', IdCard],
+  ['owner', 'Property owner', 'Manage properties and income', Building2],
+  ['manager', 'Property manager', 'Manage properties for owners', Users],
+  ['lender', 'Bank / MFI officer', 'Receive authorized summaries', Landmark],
+];
 
 export default function RegisterPage() {
+  const [role, setRole] = useState('tenant');
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const router = useRouter();
+
+  async function submit(e) {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.currentTarget));
+    if (v.password !== v.confirm) return toast('error', 'The two passwords do not match.');
+    setBusy(true);
+    try {
+      const r = await api('/auth/register', { method: 'POST', body: { ...v, role } });
+      toast('success', r.message, 'Account created');
+      router.push('/login');
+    } catch (err) {
+      toast('error', err.message);
+      setBusy(false);
+    }
+  }
+
   return (
-    <section className="card narrow">
-      <h1>Create account</h1>
-      <Form onSubmit={(v) => api('/auth/register', { method: 'POST', body: v })}>
-        <label>Full name <input name="full_name" required maxLength={120} /></label>
-        <label>Email <input type="email" name="email" required /></label>
-        <label>Phone <input name="phone" placeholder="07XXXXXXXX" maxLength={30} /></label>
-        <label>National ID (16 digits, stored encrypted) <input name="national_id" inputMode="numeric" pattern="[0-9]{16}" maxLength={16} /></label>
-        <label>I am a
-          <select name="role" required>
-            {['tenant', 'owner', 'manager', 'lender'].map((r) => <option key={r} value={r}>{ROLE[r]}</option>)}
-          </select>
-        </label>
-        <label>Institution (lenders only) <input name="institution" maxLength={120} /></label>
-        <label>Password (at least 8 characters) <input type="password" name="password" required minLength={8} autoComplete="new-password" /></label>
-        <button className="btn primary">Create account</button>
-      </Form>
-      <p>Already registered? <Link href="/login">Sign in</Link>.</p>
-    </section>
+    <AuthLayout title="Create your account" subtitle="Choose how you will use Rental Passport.">
+      <form onSubmit={submit} className="space-y-5">
+        <div className="grid grid-cols-2 gap-2">
+          {ROLES.map(([key, label, desc, Icon]) => (
+            <button type="button" key={key} onClick={() => setRole(key)}
+              className={cx('rounded-xl border p-3 text-left transition', role === key ? 'border-brand-500 bg-brand-50 ring-4 ring-brand-500/10' : 'border-slate-200 hover:border-slate-300')}>
+              <Icon className={cx('size-5', role === key ? 'text-brand-600' : 'text-slate-400')} />
+              <span className="mt-2 block text-sm font-semibold">{label}</span>
+              <span className="block text-xs text-slate-500">{desc}</span>
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block sm:col-span-2"><span className="label">Full name</span><input className="input" name="full_name" required maxLength={120} /></label>
+          <label className="block"><span className="label">Email</span><input className="input" type="email" name="email" required /></label>
+          <label className="block"><span className="label">Phone</span><input className="input" name="phone" placeholder="07XXXXXXXX" maxLength={30} /></label>
+          <label className="block sm:col-span-2"><span className="label">National ID <span className="font-normal text-slate-400">(16 digits, stored encrypted)</span></span>
+            <input className="input" name="national_id" inputMode="numeric" pattern="[0-9]{16}" maxLength={16} /></label>
+          {role === 'lender' && <label className="block sm:col-span-2"><span className="label">Bank or microfinance institution</span><input className="input" name="institution" required maxLength={120} /></label>}
+          <label className="block"><span className="label">Password</span><input className="input" type="password" name="password" required minLength={8} autoComplete="new-password" /></label>
+          <label className="block"><span className="label">Confirm password</span><input className="input" type="password" name="confirm" required minLength={8} autoComplete="new-password" /></label>
+        </div>
+        <p className="text-xs text-slate-500">At least 8 characters with letters and numbers. An administrator confirms your identity before you can create or share records.</p>
+        <Button type="submit" size="lg" className="w-full" loading={busy} icon={UserPlus}>Create account</Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-slate-500">Already registered? <Link href="/login" className="font-semibold text-brand-600">Sign in</Link></p>
+    </AuthLayout>
   );
 }

@@ -109,7 +109,15 @@ async function buildTenantHistory(db, tenantId, asOf = today()) {
     items.push({ ...t, ...perf });
     if (!perf.disputed) all.push(...perf.charges);
   }
-  return { tenancies: items, summary: summarize(all), asOf };
+  // One cell per month (latest 12): the worst status across that month's tenancies.
+  const rank = ['unpaid', 'partial', 'late', 'disputed', 'on_time_arrangement', 'on_time', 'open'];
+  const byPeriod = new Map();
+  for (const t of items) for (const c of t.charges) {
+    const prev = byPeriod.get(c.period);
+    if (!prev || rank.indexOf(c.status) < rank.indexOf(prev.status)) byPeriod.set(c.period, { period: c.period, status: c.status, due: c.amount_due, paid: c.paid, verified: c.verified, property: t.property_name });
+  }
+  const timeline = [...byPeriod.values()].sort((a, b) => (a.period < b.period ? -1 : 1)).slice(-12);
+  return { tenancies: items, summary: summarize(all), timeline, asOf };
 }
 
 /**
@@ -157,7 +165,7 @@ async function propertyPerformance(db, propertyId, from, to, asOf = today()) {
     m.collectionRate = m.charged ? Math.min(m.received / m.charged, 1) : null;
     delete m.rows;
   }
-  return { property, units, months, totals: totalsOf(months), disputedItems };
+  return { property, units, months, totals: totalsOf(months), series: seriesOf(months), disputedItems };
 }
 
 function totalsOf(months) {
@@ -175,11 +183,29 @@ function totalsOf(months) {
   return t;
 }
 
+// Month-by-month totals across several properties (for charts).
+function seriesOf(months) {
+  const by = new Map();
+  for (const m of months) {
+    const s = by.get(m.period) || { period: m.period, units: 0, occupied: 0, potential: 0, charged: 0, received: 0, verifiedReceived: 0, onTime: 0, assessed: 0 };
+    s.units += m.units; s.occupied += m.occupied; s.potential += m.potential; s.charged += m.charged;
+    s.received += m.received; s.verifiedReceived += m.verifiedReceived;
+    s.onTime += m.summary.on_time + m.summary.on_time_arrangement; s.assessed += m.summary.assessed;
+    by.set(m.period, s);
+  }
+  return [...by.values()].sort((a, b) => (a.period < b.period ? -1 : 1)).map((s) => ({
+    ...s,
+    occupancyRate: s.units ? s.occupied / s.units : null,
+    collectionRate: s.charged ? Math.min(s.received / s.charged, 1) : null,
+    onTimeRate: s.assessed ? s.onTime / s.assessed : null,
+  }));
+}
+
 async function portfolioPerformance(db, propertyIds, from, to, asOf = today()) {
   const properties = [];
   for (const id of propertyIds) properties.push(await propertyPerformance(db, id, from, to, asOf));
   const allMonths = properties.flatMap((p) => p.months);
-  return { properties, totals: totalsOf(allMonths), disputedItems: properties.reduce((s, p) => s + p.disputedItems, 0) };
+  return { properties, totals: totalsOf(allMonths), series: seriesOf(allMonths), disputedItems: properties.reduce((s, p) => s + p.disputedItems, 0) };
 }
 
 function defaultRange(asOf = today(), months = 12) {

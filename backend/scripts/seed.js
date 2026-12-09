@@ -1,6 +1,4 @@
 // Loads SIMULATED demo data. Wipes all existing data first.
-const fs = require('fs');
-const path = require('path');
 const bcrypt = require('bcryptjs');
 const { loadConfig } = require('../src/config');
 const { createDb } = require('../src/db');
@@ -12,7 +10,7 @@ const { addDays, today, periodOf, addMonths } = require('../src/lib/dates');
 const PASSWORD = 'Passw0rd!';
 
 async function seed(db, config) {
-  await db.query(`TRUNCATE notifications, audit_log, record_versions, disputes, consents, evidence, payments, rent_charges,
+  await db.query(`TRUNCATE "session", notifications, audit_log, record_versions, disputes, consents, evidence, payments, rent_charges,
     tenancies, units, property_managers, properties, users RESTART IDENTITY CASCADE`);
   const hash = await bcrypt.hash(PASSWORD, 10);
   const users = {};
@@ -133,11 +131,9 @@ async function seed(db, config) {
 
   // Pending evidence: a tiny simulated lease PDF uploaded by Samuel.
   const samT = await db.one('SELECT id FROM tenancies WHERE tenant_id=$1', [users.samuel.id]);
-  const stored = `${randomToken(16)}.pdf`;
-  fs.writeFileSync(path.join(config.uploadDir, stored),
-    '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
-  await db.query(`INSERT INTO evidence (entity_type, entity_id, stored_name, original_name, mime, size_bytes, description, uploaded_by)
-    VALUES ('tenancy',$1,$2,'lease-simulated.pdf','application/pdf',120,'Signed lease (simulated)',$3)`, [samT.id, stored, users.samuel.id]);
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+  await db.query(`INSERT INTO evidence (entity_type, entity_id, content, original_name, mime, size_bytes, description, uploaded_by)
+    VALUES ('tenancy',$1,$2,'lease-simulated.pdf','application/pdf',$3,'Signed lease (simulated)',$4)`, [samT.id, pdf, pdf.length, users.samuel.id]);
 
   // Consents: Alice shares her history with owner2 (prospective landlord); owner shares portfolio with the lender.
   await db.query(`INSERT INTO consents (subject_id, grantee_id, scope, purpose, expires_at) VALUES ($1,$2,'tenant_history',$3, now() + interval '14 days')`,

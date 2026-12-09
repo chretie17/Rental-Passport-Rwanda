@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
   identity_status TEXT NOT NULL DEFAULT 'pending' CHECK (identity_status IN ('pending','confirmed','rejected')),
   active          BOOLEAN NOT NULL DEFAULT TRUE,
   password_hash   TEXT NOT NULL,
+  must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+  last_login_at   TIMESTAMPTZ,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -88,10 +90,10 @@ CREATE TABLE IF NOT EXISTS evidence (
   id            SERIAL PRIMARY KEY,
   entity_type   TEXT NOT NULL CHECK (entity_type IN ('tenancy','payment')),
   entity_id     INT NOT NULL,
-  stored_name   TEXT NOT NULL,
   original_name TEXT NOT NULL,
   mime          TEXT NOT NULL,
   size_bytes    INT NOT NULL,
+  content       BYTEA NOT NULL,             -- stored in Postgres: serverless hosts have no persistent disk
   description   TEXT,
   uploaded_by   INT NOT NULL REFERENCES users(id),
   status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','rejected')),
@@ -162,6 +164,16 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Sessions (connect-pg-simple). Created here so serverless runtimes never need to create it.
+CREATE TABLE IF NOT EXISTS "session" (
+  sid    VARCHAR NOT NULL PRIMARY KEY,
+  sess   JSON NOT NULL,
+  expire TIMESTAMP(6) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_session_expire ON "session" (expire);
+DELETE FROM "session" WHERE expire < now();
+
+CREATE INDEX IF NOT EXISTS idx_audit_action_time ON audit_log(action, created_at);
 CREATE INDEX IF NOT EXISTS idx_tenancies_tenant ON tenancies(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tenancies_unit ON tenancies(unit_id);
 CREATE INDEX IF NOT EXISTS idx_payments_charge ON payments(charge_id);

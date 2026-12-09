@@ -192,3 +192,55 @@ test('national ID is stored encrypted and shown masked', async () => {
   assert.match(alice.national_id_masked, /^\*{12}\d{4}$/);
   assert.equal(alice.password_hash, undefined);
 });
+
+test('admin creates staff with a one-time password that must be changed', async () => {
+  const admin = await login(ctx.app, 'admin');
+  const created = await admin.post('/api/admin/users', { full_name: 'New Reviewer', email: 'rev2@demo.rw', role: 'reviewer' });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const temp = created.body.tempPassword;
+  assert.ok(temp);
+
+  const agent = request.agent(ctx.app);
+  const { body } = await agent.get('/api/auth/me');
+  const li = await agent.post('/api/auth/login').set('X-CSRF-Token', body.csrfToken).send({ email: 'rev2@demo.rw', password: temp });
+  assert.equal(li.status, 200);
+  assert.equal(li.body.mustChangePassword, true);
+  const token = li.body.csrfToken;
+  const blocked = await agent.get('/api/review');
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.code, 'MUST_CHANGE_PASSWORD');
+  const weak = await agent.post('/api/auth/password').set('X-CSRF-Token', token).send({ current_password: temp, new_password: 'short' });
+  assert.equal(weak.status, 400);
+  const ok = await agent.post('/api/auth/password').set('X-CSRF-Token', token).send({ current_password: temp, new_password: 'Reviewer2026x' });
+  assert.equal(ok.status, 200);
+  assert.equal((await agent.get('/api/review')).status, 200);
+});
+
+test('admin stats, password reset and deactivation sign the user out', async () => {
+  const admin = await login(ctx.app, 'admin');
+  const stats = await admin.get('/api/admin/stats');
+  assert.equal(stats.status, 200);
+  assert.ok(stats.body.stats.users >= 10);
+  assert.equal(stats.body.volume.length, 12);
+
+  const grace = await login(ctx.app, 'grace');
+  assert.equal((await grace.get('/api/dashboard')).status, 200);
+  const reset = await admin.post(`/api/admin/users/${ctx.users.grace.id}/reset-password`);
+  assert.equal(reset.status, 200);
+  assert.equal((await grace.get('/api/dashboard')).status, 401, 'existing session ended');
+
+  const eric = await login(ctx.app, 'eric');
+  assert.equal((await admin.post(`/api/admin/users/${ctx.users.eric.id}/active`)).status, 200);
+  assert.equal((await eric.get('/api/dashboard')).status, 401);
+  await assert.rejects(login(ctx.app, 'eric'), /403/);
+  await admin.post(`/api/admin/users/${ctx.users.eric.id}/active`);
+});
+
+test('repeated failed logins lock the account temporarily', async () => {
+  const strict = require('../src/app').createApp({ db: ctx.db, config: { ...ctx.config, loginLimit: 3 } });
+  const agent = request.agent(strict);
+  const { body } = await agent.get('/api/auth/me');
+  const attempt = () => agent.post('/api/auth/login').set('X-CSRF-Token', body.csrfToken).send({ email: 'samuel@demo.rw', password: 'wrong-guess-1' });
+  for (let i = 0; i < 3; i += 1) assert.equal((await attempt()).status, 401);
+  assert.equal((await attempt()).status, 429);
+});

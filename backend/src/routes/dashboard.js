@@ -10,13 +10,20 @@ module.exports = ({ db }) => {
     const u = req.user;
     const data = { role: u.role };
     if (u.role === 'tenant') {
-      data.summary = (await buildTenantHistory(db, u.id)).summary;
+      const h = await buildTenantHistory(db, u.id);
+      data.summary = h.summary;
+      data.timeline = h.timeline;
+      data.tenancies = h.tenancies.map((t) => ({ id: t.id, property_name: t.property_name, unit_label: t.unit_label, district: t.district,
+        start_date: t.start_date, end_date: t.end_date, agreed_rent: t.agreed_rent, level: t.level, onTimeRate: t.summary.onTimeRate }));
+      data.activeShares = (await db.one(`SELECT count(*)::int n FROM consents WHERE subject_id=$1 AND revoked_at IS NULL AND expires_at > now()`, [u.id])).n;
       data.pending = await pendingConfirmations(db, u);
     } else if (u.role === 'owner' || u.role === 'manager') {
       const range = defaultRange();
       const perf = await portfolioPerformance(db, await managedPropertyIds(db, u), range.from, range.to);
       data.range = range;
       data.totals = perf.totals;
+      data.series = perf.series;
+      data.properties = perf.properties.map((p) => ({ id: p.property.id, name: p.property.name, district: p.property.district, units: p.units.length, totals: p.totals }));
       data.propertyCount = perf.properties.length;
       data.pending = await pendingConfirmations(db, u);
     } else if (u.role === 'lender') {
@@ -27,6 +34,9 @@ module.exports = ({ db }) => {
       data.openDisputes = (await db.one(`SELECT count(*)::int n FROM disputes WHERE status='open'`)).n;
       data.pendingEvidence = (await db.one(`SELECT count(*)::int n FROM evidence WHERE status='pending'`)).n;
       data.pendingUsers = (await db.one(`SELECT count(*)::int n FROM users WHERE identity_status='pending'`)).n;
+      data.recentDisputes = await db.many(
+        `SELECT d.id, d.entity_type, d.entity_id, d.reason, d.created_at, u.full_name AS raised_by_name FROM disputes d
+         JOIN users u ON u.id=d.raised_by WHERE d.status='open' ORDER BY d.id DESC LIMIT 5`);
     }
     res.json(data);
   });

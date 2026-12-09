@@ -20,7 +20,7 @@ module.exports = ({ db }) => {
     const range = rangeFrom(req.query);
     const ids = await managedPropertyIds(db, req.user);
     const perf = await portfolioPerformance(db, ids, range.from, range.to);
-    res.json({ range, totals: perf.totals, disputedItems: perf.disputedItems,
+    res.json({ range, totals: perf.totals, series: perf.series, disputedItems: perf.disputedItems,
       properties: perf.properties.map((p) => ({ id: p.property.id, name: p.property.name, district: p.property.district, units: p.units.length, totals: p.totals })) });
   });
 

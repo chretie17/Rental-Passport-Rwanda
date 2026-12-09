@@ -6,7 +6,7 @@ function loadUser(db) {
     req.user = null;
     if (req.session.userId) {
       const user = await db.one(
-        'SELECT id, full_name, email, role, institution, identity_status, active FROM users WHERE id=$1', [req.session.userId]);
+        'SELECT id, full_name, email, phone, role, institution, identity_status, active, must_change_password, last_login_at, created_at FROM users WHERE id=$1', [req.session.userId]);
       if (user && user.active) req.user = user;
       else delete req.session.userId;
     }
