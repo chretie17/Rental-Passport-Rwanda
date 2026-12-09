@@ -9,7 +9,7 @@ import {
 import { useAuth } from './Providers';
 import { api } from '@/lib/api';
 import { Avatar, cx } from './ui';
-import Logo from './Logo';
+import Logo, { LogoMark } from './Logo';
 import { ROLE, ago } from '@/lib/format';
 
 const NAV = {
@@ -38,21 +38,24 @@ function isActive(pathname, href) {
 function Sidebar({ user, onNavigate }) {
   const pathname = usePathname();
   return (
-    <div className="flex h-full flex-col bg-brand-950 text-brand-100">
-      <div className="px-5 pt-5 pb-6"><Logo href={user.role === 'admin' ? '/admin' : '/dashboard'} light /></div>
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3">
+    <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-ink-900 via-ink-950 to-ink-950 text-slate-300">
+      <div className="pointer-events-none absolute -top-24 -left-20 size-72 rounded-full bg-brand-600/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -right-24 size-64 rounded-full bg-violet-600/20 blur-3xl" />
+      <div className="relative px-5 pt-5 pb-6"><Logo href={user.role === 'admin' ? '/admin' : '/dashboard'} light /></div>
+      <nav className="relative flex-1 space-y-6 overflow-y-auto px-3">
         {NAV[user.role].map((group, gi) => (
           <div key={gi}>
-            {group.label && <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-brand-300/60 uppercase">{group.label}</p>}
-            <ul className="space-y-0.5">
+            {group.label && <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{group.label}</p>}
+            <ul className="space-y-1">
               {group.items.map(([href, label, Icon]) => {
                 const active = isActive(pathname, href);
                 return (
                   <li key={href}>
                     <Link href={href} onClick={onNavigate}
-                      className={cx('group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition',
-                        active ? 'bg-white/10 text-white' : 'text-brand-100/75 hover:bg-white/5 hover:text-white')}>
-                      <Icon className={cx('size-[18px]', active ? 'text-gold-400' : 'text-brand-300/70 group-hover:text-brand-200')} />
+                      className={cx('group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                        active ? 'bg-gradient-to-r from-brand-600/90 to-violet-600/70 text-white shadow-lg shadow-brand-900/40 ring-1 ring-white/10'
+                          : 'text-slate-400 hover:bg-white/[0.06] hover:text-white')}>
+                      <Icon className={cx('size-[18px]', active ? 'text-gold-300' : 'text-slate-500 group-hover:text-brand-300')} />
                       {label}
                     </Link>
                   </li>
@@ -62,8 +65,8 @@ function Sidebar({ user, onNavigate }) {
           </div>
         ))}
       </nav>
-      <div className="m-3 rounded-xl bg-white/5 p-3 text-xs text-brand-200/80">
-        <p className="font-semibold text-white">Prototype data</p>
+      <div className="relative m-3 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs text-slate-400">
+        <p className="flex items-center gap-1.5 font-semibold text-white"><span className="size-1.5 rounded-full bg-gold-400" />Prototype data</p>
         <p className="mt-0.5">All people, properties and payments are simulated.</p>
       </div>
     </div>
@@ -162,8 +165,8 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block"><Sidebar user={user} /></aside>
+    <div className="min-h-screen lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block print:!hidden"><Sidebar user={user} /></aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobile(false)} />
@@ -171,7 +174,7 @@ export default function AppShell({ children }) {
           <button onClick={() => setMobile(false)} className="absolute top-4 left-[19rem] rounded-full bg-white p-2" aria-label="Close menu"><X className="size-5" /></button>
         </div>
       )}
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur sm:px-6">
+      <header className="sticky top-0 z-30 flex h-16 print:hidden items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur sm:px-6">
         <button onClick={() => setMobile(true)} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
         <div className="flex-1">
           {user.identity_status !== 'confirmed' && (
@@ -186,7 +189,10 @@ export default function AppShell({ children }) {
       {user.identity_status !== 'confirmed' && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 md:hidden">Identity {user.identity_status}: an administrator must confirm it before you can act on records.</div>
       )}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 print:max-w-none print:p-0">
+        <div className="mb-6 hidden items-center justify-between border-b border-slate-200 pb-4 print:flex"><LogoMark className="size-8" /><p className="text-xs text-slate-500">Rental Passport Rwanda · generated {new Date().toLocaleString('en-GB')} for {user.full_name} · simulated prototype data</p></div>
+        {children}
+      </main>
     </div>
   );
 }

@@ -13,7 +13,7 @@ One repository, two applications:
 | `backend/` | Node.js + Express REST API | 4000 |
 | PostgreSQL | Database | 5432 |
 
-The interface is a responsive dashboard app with a separate workspace for each role: tenants (rental passport, sharing and privacy), owners and managers (properties, tenancies, performance reports, lender preview), lenders (authorized summaries), reviewers (evidence queue, dispute decisions) and a full **admin portal** (users and identity checks, one-time passwords, consents, filterable and exportable audit log, ledger integrity).
+The interface is a responsive dashboard app with a separate workspace for each role: tenants (rental passport, sharing and privacy), owners and managers (properties, tenancies, performance reports, lender preview), lenders (authorized summaries), reviewers (evidence queue, dispute decisions) and a full **admin portal** (users and identity checks, one-time passwords, consents, filterable and exportable audit log, ledger integrity). Passports, lender summaries and performance reports can be downloaded as PDF.
 
 The browser only talks to Next.js. Next.js forwards every `/api/*` request to the backend, so the session cookie stays first-party and no CORS is needed.
 
@@ -99,20 +99,31 @@ npm test
 
 They cover payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
 
-## Deploying to Vercel with Neon
+## Deploying to Vercel with Neon or Supabase
 
-The repository deploys as **two Vercel projects** from the same Git repository, plus one **Neon** database.
+The repository deploys as **two Vercel projects** from the same Git repository, plus one Postgres database on **Neon** or **Supabase** (both work; pick one).
 
 ```
-Browser ──► frontend (Next.js, Vercel)  ──/api/*──►  backend (Express as a Vercel function)  ──►  Neon Postgres
+Browser ──► frontend (Next.js, Vercel)  ──/api/*──►  backend (Express as a Vercel function)  ──►  Neon or Supabase Postgres
 ```
 
 The browser only ever talks to the frontend domain, so the session cookie is first-party.
 
-### 1. Create the Neon database
+### 1. Create the database
+
+**Option A: Neon**
 
 1. Create a project at [neon.tech](https://neon.tech) (pick the region closest to your Vercel region).
 2. Copy the **pooled** connection string (the host contains `-pooler`). It ends in `?sslmode=require`.
+
+**Option B: Supabase**
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Click **Connect** and copy the **Transaction pooler** connection string (host `…pooler.supabase.com`, port `6543`). Use the pooler, not the direct connection: Vercel functions cannot reach Supabase's IPv6-only direct host.
+3. Replace `[YOUR-PASSWORD]` with your database password.
+4. Optional, recommended: to verify Supabase's TLS certificate, download the CA certificate (Project Settings → Database → SSL configuration) and set its contents as `DATABASE_SSL_CA`. Without it the connection is still encrypted, but the server certificate is not verified.
+
+Only the database tables are used: Supabase Auth and Storage are not needed (the app has its own login, and evidence files are stored in Postgres).
 
 ### 2. Create the tables (and the demo data) from your machine
 
@@ -122,10 +133,10 @@ Generate two secrets once and keep them; you will paste the same values into Ver
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Put them in `backend/.env` together with the Neon string:
+Put them in `backend/.env` together with the connection string:
 
 ```
-DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require
+DATABASE_URL=<your Neon or Supabase pooled connection string>
 DATA_KEY=<first value>
 SESSION_SECRET=<second value>
 ```
@@ -148,7 +159,8 @@ New Vercel project → import this repository → **Root Directory: `backend`** 
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | the Neon pooled connection string |
+| `DATABASE_URL` | the pooled connection string (Neon or Supabase) |
+| `DATABASE_SSL_CA` | Supabase only, optional: the CA certificate contents |
 | `DATA_KEY` | the same 64-hex value used when seeding |
 | `SESSION_SECRET` | the same 64-hex value |
 | `NODE_ENV` | `production` |
@@ -171,7 +183,8 @@ Open the frontend URL and sign in with a demo account.
 
 - Evidence files are stored in Postgres (`BYTEA`, max 4 MB each), so nothing is written to the function's disk.
 - Sessions live in the `session` table; login throttling is also database-backed, so it works across function instances.
-- The function uses a small connection pool (3), which suits Neon's pooled endpoint.
+- The function uses a small connection pool (3), which suits Neon's and Supabase's pooled endpoints.
+- TLS is set up automatically: verified for Neon, encrypted for Supabase (verified when `DATABASE_SSL_CA` is set). Set `DATABASE_SSL=off` only for a database without TLS.
 
 ## Running in production elsewhere
 

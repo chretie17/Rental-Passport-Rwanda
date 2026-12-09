@@ -67,7 +67,7 @@ export default function Landing() {
       <header className="absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
           <Logo light />
-          <nav className="hidden items-center gap-8 text-sm font-medium text-brand-100/80 md:flex">
+          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-300 md:flex">
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#how" className="hover:text-white">How it works</a>
             <a href="#who" className="hover:text-white">Who it serves</a>
@@ -84,19 +84,20 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden bg-brand-950 pt-36 pb-24 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-ink-900 via-ink-950 to-[#1b0f3d] pt-36 pb-28 text-white">
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
-        <div className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-600/35 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-48 -left-24 size-[30rem] rounded-full bg-violet-600/25 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-2">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-gold-300"><Sparkles className="size-3.5" />Fintech for Rwanda&apos;s rental market</span>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">Your rental history, <span className="text-gold-400">verified</span>.</h1>
-            <p className="mt-6 max-w-xl text-lg text-brand-100/80">Rental Passport replaces informal references with records confirmed by both tenant and landlord. Tenants control who sees them; owners see how their properties perform; lenders get authorized, evidence-based summaries.</p>
+            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">Your rental history, <span className="text-brand-gradient">verified</span>.</h1>
+            <p className="mt-6 max-w-xl text-lg text-slate-300">Rental Passport replaces informal references with records confirmed by both tenant and landlord. Tenants control who sees them; owners see how their properties perform; lenders get authorized, evidence-based summaries.</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Button href={home || '/register'} variant="gold" size="lg" icon={ArrowRight}>{home ? 'Open dashboard' : 'Create your passport'}</Button>
-              <Button href="/login" size="lg" className="!bg-white/10 !text-white hover:!bg-white/15">Try the demo</Button>
+              <Button href="/login" size="lg" className="!bg-none !bg-white/10 !text-white !shadow-none ring-1 ring-white/15 hover:!bg-white/15">Try the demo</Button>
             </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100/70">
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
               {['Consent-based access', 'Disputes reviewed fairly', 'Facts, not hidden scores'].map((t) => <li key={t} className="flex items-center gap-2"><CheckCircle2 className="size-4 text-gold-400" />{t}</li>)}
             </ul>
           </div>
@@ -107,7 +108,7 @@ export default function Landing() {
       <section className="border-b border-slate-100 bg-slate-50">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4">
           {[['2 parties', 'confirm every verified record'], ['≤ 90 days', 'maximum sharing period'], ['SHA-256', 'hash-chained record ledger'], ['0', 'opaque tenant scores']].map(([v, l]) => (
-            <div key={l}><p className="text-2xl font-semibold text-brand-700">{v}</p><p className="text-sm text-slate-500">{l}</p></div>
+            <div key={l}><p className="text-2xl font-semibold text-brand-600">{v}</p><p className="text-sm text-slate-500">{l}</p></div>
           ))}
         </div>
       </section>
@@ -137,7 +138,7 @@ export default function Landing() {
             {STEPS.map(([Icon, title, text], i) => (
               <li key={title} className="relative rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200">
                 <span className="text-xs font-semibold text-slate-400">Step {i + 1}</span>
-                <span className="mt-3 grid size-10 place-items-center rounded-full bg-brand-600 text-white"><Icon className="size-5" /></span>
+                <span className="mt-3 grid size-10 place-items-center rounded-full bg-brand-gradient text-white shadow-md shadow-brand-600/30"><Icon className="size-5" /></span>
                 <h3 className="mt-4 font-semibold">{title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{text}</p>
               </li>
@@ -163,23 +164,23 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="security" className="bg-brand-950 py-24 text-white">
+      <section id="security" className="bg-gradient-to-br from-ink-900 to-ink-950 py-24 text-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-gold-400">Security & data protection</p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Sensitive data, handled responsibly</h2>
-            <p className="mt-4 text-lg text-brand-100/75">Rental and payment histories are personal and financial information. The platform is designed around consent, least privilege and a complete audit trail.</p>
+            <p className="mt-4 text-lg text-slate-300">Rental and payment histories are personal and financial information. The platform is designed around consent, least privilege and a complete audit trail.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {[[Lock, 'Encrypted identity data', 'National IDs are encrypted with AES-256-GCM and only ever shown masked.'], [KeyRound, 'Role-based access', 'Every record is checked against who is asking. No one can reach another user\'s data.'], [FileCheck2, 'Complete audit trail', 'Sign-ins, views of shared data and every change are logged, append-only.'], [Fingerprint, 'Tamper detection', 'A hash chain over every record version proves the history was not altered.']].map(([Icon, t, d]) => (
-              <div key={t} className="rounded-2xl border border-white/10 bg-white/5 p-5"><Icon className="size-5 text-gold-400" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-sm text-brand-100/70">{d}</p></div>
+              <div key={t} className="rounded-2xl border border-white/10 bg-white/5 p-5"><Icon className="size-5 text-gold-400" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-sm text-slate-400">{d}</p></div>
             ))}
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-brand-600 to-brand-800 p-10 text-white md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-brand-600 via-brand-700 to-violet-700 p-10 shadow-xl shadow-brand-900/20 text-white md:flex-row md:items-center">
           <div><h2 className="text-2xl font-semibold sm:text-3xl">Ready to see it in action?</h2><p className="mt-2 text-brand-100">Sign in with a demo account and explore every role.</p></div>
           <Button href={home || '/login'} variant="gold" size="lg" icon={ArrowRight}>{home ? 'Open dashboard' : 'Explore the demo'}</Button>
         </div>

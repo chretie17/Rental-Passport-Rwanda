@@ -7,6 +7,7 @@ import { Button, Card, PageHeader, PageLoading, Progress, StatCard, Table } from
 import { ColumnChart, RateLine } from '@/components/charts';
 import RangePicker from '@/components/RangePicker';
 import { compact, pct, rwf } from '@/lib/format';
+import PrintButton from '@/components/PrintButton';
 
 function Reports() {
   const q = useSearchParams();
@@ -18,7 +19,7 @@ function Reports() {
   return (
     <>
       <PageHeader title="Property performance" description="Occupancy, rent charged versus received, collection and on-time payment, by property and month."
-        actions={<><RangePicker key={qs} range={data.range} />{user.role === 'owner' && <Button variant="secondary" href="/reports/lender-preview" icon={Eye}>Lender view</Button>}</>} />
+        actions={<><RangePicker key={qs} range={data.range} /><PrintButton />{user.role === 'owner' && <Button variant="secondary" href="/reports/lender-preview" icon={Eye}>Lender view</Button>}</>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Occupancy" value={pct(t.occupancyRate)} hint={`${t.occupiedMonths} of ${t.unitMonths} unit-months`} icon={Home} />
         <StatCard label="Received" value={rwf(t.received)} hint={`of ${rwf(t.charged)} charged · potential ${rwf(t.potential)}`} icon={Wallet} tone="blue" />

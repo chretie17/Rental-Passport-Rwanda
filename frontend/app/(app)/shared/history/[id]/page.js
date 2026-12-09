@@ -5,6 +5,7 @@ import { useData } from '@/components/Providers';
 import { Badge, PageHeader, PageLoading } from '@/components/ui';
 import PassportView from '@/components/PassportView';
 import { dt } from '@/lib/format';
+import PrintButton from '@/components/PrintButton';
 
 export default function SharedHistory() {
   const { id } = useParams();
@@ -13,7 +14,7 @@ export default function SharedHistory() {
   return (
     <>
       <PageHeader eyebrow="Shared rental passport" title={data.subject.full_name} description={`Purpose: ${data.consent.purpose}`}
-        actions={<Badge tone="brand"><Clock className="size-3" />Access until {dt(data.consent.expires_at)}</Badge>} />
+        actions={<><PrintButton /><Badge tone="brand"><Clock className="size-3" />Access until {dt(data.consent.expires_at)}</Badge></>} />
       <PassportView history={data.history} />
     </>
   );

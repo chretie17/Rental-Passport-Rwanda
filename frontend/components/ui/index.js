@@ -9,7 +9,7 @@ const cx = (...c) => c.filter(Boolean).join(' ');
 export { cx };
 
 const VARIANT = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:ring-brand-500/30',
+  primary: 'bg-brand-gradient text-white shadow-sm shadow-brand-600/25 hover:brightness-110 focus-visible:ring-brand-500/30',
   secondary: 'border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-50 focus-visible:ring-slate-400/20',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500/30',
@@ -70,7 +70,7 @@ export function PageHeader({ title, description, actions, eyebrow }) {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-slate-500">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="print:hidden flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

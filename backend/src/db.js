@@ -15,9 +15,25 @@ function wrap(runner) {
   };
 }
 
+// TLS for hosted Postgres. Works with Neon (publicly trusted certificate) and Supabase
+// (its own CA: set DATABASE_SSL_CA to the CA certificate from the Supabase dashboard to verify it).
+function connectionOptions(connectionString) {
+  const url = new URL(connectionString);
+  const local = ['localhost', '127.0.0.1', '::1'].includes(url.hostname) || url.hostname.startsWith('/');
+  const mode = url.searchParams.get('sslmode');
+  url.searchParams.delete('sslmode'); // TLS is configured below, not by the URL
+  url.searchParams.delete('pgbouncer');
+  let ssl = false;
+  if (process.env.DATABASE_SSL_CA) ssl = { ca: process.env.DATABASE_SSL_CA.replace(/\\n/g, '\n') };
+  else if (process.env.DATABASE_SSL === 'no-verify' || /supabase\.(co|com)$/.test(url.hostname)) ssl = { rejectUnauthorized: false };
+  else if (process.env.DATABASE_SSL === 'off' || mode === 'disable') ssl = false;
+  else if (!local || (mode && mode !== 'prefer')) ssl = true;
+  return { connectionString: url.toString(), ssl };
+}
+
 function createDb(connectionString) {
-  // Small pool on serverless (each function instance holds its own). Use Neon's pooled connection string.
-  const pool = new Pool({ connectionString, max: process.env.VERCEL ? 3 : 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+  // Small pool on serverless (each function instance holds its own). Use the provider's pooled connection string.
+  const pool = new Pool({ ...connectionOptions(connectionString), max: process.env.VERCEL ? 3 : 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
   const db = wrap(pool);
   db.pool = pool;
 
@@ -50,4 +66,4 @@ function createDb(connectionString) {
   return db;
 }
 
-module.exports = { createDb };
+module.exports = { createDb, connectionOptions };

@@ -7,6 +7,7 @@ import { Button, Card, PageHeader, PageLoading, StatCard, Table } from '@/compon
 import { ColumnChart, RateLine } from '@/components/charts';
 import RangePicker from '@/components/RangePicker';
 import { compact, monthLabel, pct, rwf } from '@/lib/format';
+import PrintButton from '@/components/PrintButton';
 
 function PropertyReport() {
   const { id } = useParams();
@@ -18,7 +19,7 @@ function PropertyReport() {
   return (
     <>
       <PageHeader eyebrow="Performance report" title={data.property.name} description={`${data.property.district} · ${data.units.length} units`}
-        actions={<><RangePicker key={qs} range={data.range} /><Button variant="secondary" href={`/properties/${data.property.id}`} icon={Building2}>Manage</Button></>} />
+        actions={<><RangePicker key={qs} range={data.range} /><PrintButton /><Button variant="secondary" href={`/properties/${data.property.id}`} icon={Building2}>Manage</Button></>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Occupancy" value={pct(t.occupancyRate)} icon={Home} />
         <StatCard label="Received" value={rwf(t.received)} hint={`of ${rwf(t.charged)} charged`} icon={Wallet} tone="blue" />
