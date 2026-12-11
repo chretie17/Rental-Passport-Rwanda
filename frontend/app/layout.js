@@ -1,5 +1,6 @@
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import '@fontsource-variable/fraunces/opsz.css';
 import './globals.css';
 import Providers from '@/components/Providers';
 

@@ -18,15 +18,15 @@ export default function Profile() {
           <div className="flex flex-col items-center text-center">
             <Avatar name={user.full_name} size="lg" />
             <p className="mt-3 text-lg font-semibold">{user.full_name}</p>
-            <p className="text-sm text-slate-500">{user.email}</p>
+            <p className="text-sm text-stone-500">{user.email}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2"><Badge tone="brand">{ROLE[user.role]}</Badge><Badge tone={t} dot>{l}</Badge></div>
           </div>
-          <dl className="mt-6 space-y-2 border-t border-slate-100 pt-4 text-sm">
-            {user.institution && <div className="flex justify-between"><dt className="text-slate-500">Institution</dt><dd className="font-medium">{user.institution}</dd></div>}
-            <div className="flex justify-between"><dt className="text-slate-500">Member since</dt><dd className="font-medium">{dt(user.created_at)}</dd></div>
-            <div className="flex justify-between"><dt className="flex items-center gap-1 text-slate-500"><Clock className="size-3.5" />Last sign-in</dt><dd className="font-medium">{user.last_login_at ? ago(user.last_login_at) : '—'}</dd></div>
+          <dl className="mt-6 space-y-2 border-t border-stone-100 pt-4 text-sm">
+            {user.institution && <div className="flex justify-between"><dt className="text-stone-500">Institution</dt><dd className="font-medium">{user.institution}</dd></div>}
+            <div className="flex justify-between"><dt className="text-stone-500">Member since</dt><dd className="font-medium">{dt(user.created_at)}</dd></div>
+            <div className="flex justify-between"><dt className="flex items-center gap-1 text-stone-500"><Clock className="size-3.5" />Last sign-in</dt><dd className="font-medium">{user.last_login_at ? ago(user.last_login_at) : '—'}</dd></div>
           </dl>
-          <p className="mt-4 flex gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-500"><ShieldCheck className="size-4 shrink-0 text-brand-600" />Your national ID is stored encrypted and shown to no one but administrators confirming your identity.</p>
+          <p className="mt-4 flex gap-2 rounded-lg bg-stone-50 p-3 text-xs text-stone-500"><ShieldCheck className="size-4 shrink-0 text-brand-600" />Your national ID is stored encrypted and shown to no one but administrators confirming your identity.</p>
         </Card>
         <div className="space-y-6 xl:col-span-2">
           <Card title="Personal details">
@@ -34,7 +34,7 @@ export default function Profile() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name"><input name="full_name" required maxLength={120} defaultValue={user.full_name} className="input" /></Field>
                 <Field label="Phone"><input name="phone" maxLength={30} defaultValue={user.phone || ''} className="input" placeholder="+250 7xx xxx xxx" /></Field>
-                <Field label="Email" hint="Contact an administrator to change your email."><input value={user.email} disabled className="input bg-slate-50 text-slate-500" /></Field>
+                <Field label="Email" hint="Contact an administrator to change your email."><input value={user.email} disabled className="input bg-stone-50 text-stone-500" /></Field>
               </div>
             </Form>
           </Card>

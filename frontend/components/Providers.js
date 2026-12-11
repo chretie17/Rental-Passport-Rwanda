@@ -85,13 +85,13 @@ function ToastProvider({ children }) {
         {toasts.map((t) => {
           const Icon = ICON[t.type];
           return (
-            <div key={t.id} className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg shadow-slate-900/5 ${TONE[t.type]}`}>
+            <div key={t.id} className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg shadow-stone-900/5 ${TONE[t.type]}`}>
               <Icon className="mt-0.5 size-5 shrink-0" />
               <div className="flex-1 text-sm">
-                {t.title && <p className="font-semibold text-slate-900">{t.title}</p>}
-                <p className="text-slate-600">{t.message}</p>
+                {t.title && <p className="font-semibold text-stone-900">{t.title}</p>}
+                <p className="text-stone-600">{t.message}</p>
               </div>
-              <button onClick={() => dismiss(t.id)} className="text-slate-400 hover:text-slate-600" aria-label="Dismiss"><X className="size-4" /></button>
+              <button onClick={() => dismiss(t.id)} className="text-stone-400 hover:text-stone-600" aria-label="Dismiss"><X className="size-4" /></button>
             </div>
           );
         })}
@@ -112,12 +112,12 @@ function ConfirmProvider({ children }) {
     <ConfirmContext.Provider value={confirm}>
       {children}
       {dialog && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={() => close(false)}>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm" onClick={() => close(false)}>
           <div role="alertdialog" aria-modal="true" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-semibold">{dialog.title}</h3>
-            {dialog.message && <p className="mt-2 text-sm text-slate-600">{dialog.message}</p>}
+            {dialog.message && <p className="mt-2 text-sm text-stone-600">{dialog.message}</p>}
             <div className="mt-6 flex justify-end gap-2">
-              <button className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" onClick={() => close(false)}>Cancel</button>
+              <button className="rounded-lg px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100" onClick={() => close(false)}>Cancel</button>
               <button autoFocus onClick={() => close(true)}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${dialog.danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-brand-600 hover:bg-brand-700'}`}>
                 {dialog.confirmLabel || 'Confirm'}

@@ -21,10 +21,10 @@ export default function AdminConsents() {
             <tbody>{rows.map((c) => (
               <tr key={c.id}>
                 <td className="font-medium">{c.subject_name}</td>
-                <td>{c.grantee_name}<p className="text-xs text-slate-500">{ROLE[c.grantee_role]}{c.institution ? ` · ${c.institution}` : ''}</p></td>
+                <td>{c.grantee_name}<p className="text-xs text-stone-500">{ROLE[c.grantee_role]}{c.institution ? ` · ${c.institution}` : ''}</p></td>
                 <td><Badge tone={c.scope === 'portfolio_summary' ? 'blue' : 'brand'}>{c.scope === 'portfolio_summary' ? 'Portfolio summary' : 'Rental history'}</Badge></td>
-                <td className="max-w-64 text-slate-600">{c.purpose}</td>
-                <td className="text-xs text-slate-500">{dt(c.created_at)}</td><td className="text-xs text-slate-500">{dt(c.expires_at)}</td>
+                <td className="max-w-64 text-stone-600">{c.purpose}</td>
+                <td className="text-xs text-stone-500">{dt(c.created_at)}</td><td className="text-xs text-stone-500">{dt(c.expires_at)}</td>
                 <td>{c.active ? <Badge tone="good" dot>Active</Badge> : <Badge>{c.revoked_at ? 'Withdrawn' : 'Expired'}</Badge>}</td>
               </tr>
             ))}</tbody>

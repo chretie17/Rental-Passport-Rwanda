@@ -15,6 +15,10 @@ One repository, two applications:
 
 The interface is a responsive dashboard app with a separate workspace for each role: tenants (rental passport, sharing and privacy), owners and managers (properties, tenancies, performance reports, lender preview), lenders (authorized summaries), reviewers (evidence queue, dispute decisions) and a full **admin portal** (users and identity checks, one-time passwords, consents, filterable and exportable audit log, ledger integrity). Passports, lender summaries and performance reports can be downloaded as PDF.
 
+**Public website** (no sign-in): home page, **Homes to rent** (vacant units that landlords choose to list, with filters), **Rental market** (anonymous totals by district and size; groups smaller than 3 homes are hidden), How it works, About, Questions, Privacy, Terms and a Contact form whose messages land in the admin inbox. Tenants can show interest in a home and share their passport with that landlord for 14 days in one step.
+
+The design uses warm paper tones, ink-black actions, terracotta and ochre accents and a decorative band taken from **imigongo**, the geometric relief art of eastern Rwanda, with Fraunces for headings.
+
 The browser only talks to Next.js. Next.js forwards every `/api/*` request to the backend, so the session cookie stays first-party and no CORS is needed.
 
 ## Modules
@@ -97,7 +101,7 @@ The backend tests run against `rental_passport_test` (override with `TEST_DATABA
 npm test
 ```
 
-They cover payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
+They cover public listings (no personal data, only vacant units, owner-only listing), interest with passport sharing, market-statistics suppression, the contact inbox, payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
 
 ## Deploying to Vercel with Neon or Supabase
 
@@ -212,7 +216,8 @@ All endpoints are under `/api`, return JSON, and require the `X-CSRF-Token` head
 | Disputes | `POST /records/:type/:id/disputes`, `GET /disputes`, `GET /disputes/:id`, `POST /disputes/:id/resolve` |
 | Consent | `GET/POST /consents`, `POST /consents/:id/revoke`, `GET /history`, `GET /shared`, `GET /shared/history/:tenantId`, `GET /shared/portfolio/:ownerId` |
 | Reports | `GET /reports`, `GET /reports/property/:id`, `GET /reports/lender-preview`, `GET /dashboard` |
-| Admin | `GET /admin/stats`, `GET/POST /admin/users`, `POST /admin/users/:id/identity`, `/role`, `/active`, `/reset-password`, `GET /admin/consents`, `GET /admin/audit`, `GET /admin/integrity` |
+| Public | `GET /public/listings`, `GET /public/listings/:id`, `POST /public/listings/:id/interest` (tenant), `POST /units/:id/listing` (owner/manager), `GET /public/stats`, `POST /public/contact` |
+| Admin | `GET /admin/stats`, `GET/POST /admin/users`, `POST /admin/users/:id/identity`, `/role`, `/active`, `/reset-password`, `GET /admin/consents`, `GET /admin/messages`, `POST /admin/messages/:id/handled`, `GET /admin/audit`, `GET /admin/integrity` |
 
 ## Scope and open questions
 

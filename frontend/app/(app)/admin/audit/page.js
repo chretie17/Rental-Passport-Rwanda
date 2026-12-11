@@ -24,8 +24,8 @@ export default function Audit() {
       <PageHeader eyebrow="Administration" title="Audit log" description="Sign-ins, every view of shared data and every change. The log is append-only at the database level."
         actions={data && <Button variant="secondary" icon={Download} onClick={exportCsv}>Export CSV</Button>} />
       <Card flush>
-        <form className="flex flex-wrap gap-3 border-b border-slate-100 p-4" onSubmit={(e) => { e.preventDefault(); setQuery(q); }}>
-          <div className="relative min-w-60 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" /><input className="input pl-9" placeholder="Search by person or details, then press Enter" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <form className="flex flex-wrap gap-3 border-b border-stone-100 p-4" onSubmit={(e) => { e.preventDefault(); setQuery(q); }}>
+          <div className="relative min-w-60 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -transtone-y-1/2 text-stone-400" /><input className="input pl-9" placeholder="Search by person or details, then press Enter" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <select className="input w-auto" value={action} onChange={(e) => setAction(e.target.value)}>
             <option value="">All actions</option>
             {(data?.actions || []).map((a) => <option key={a} value={a}>{a.replaceAll('_', ' ')}</option>)}
@@ -36,13 +36,13 @@ export default function Audit() {
             <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Record</th><th>Whose data</th><th>Details</th><th>IP</th></tr></thead>
             <tbody>{data.entries.map((a) => (
               <tr key={a.id}>
-                <td className="text-xs whitespace-nowrap text-slate-500">{dt(a.created_at)}</td>
-                <td>{a.actor_name || <span className="text-slate-400">—</span>}</td>
+                <td className="text-xs whitespace-nowrap text-stone-500">{dt(a.created_at)}</td>
+                <td>{a.actor_name || <span className="text-stone-400">—</span>}</td>
                 <td><Badge tone={tone(a.action)}>{a.action.replaceAll('_', ' ')}</Badge></td>
                 <td className="text-xs">{a.entity_type ? `${a.entity_type} #${a.entity_id}` : ''}</td>
                 <td className="text-xs">{a.subject_name || ''}</td>
-                <td className="max-w-72 truncate font-mono text-xs text-slate-500" title={a.details || ''}>{a.details}</td>
-                <td className="font-mono text-xs text-slate-400">{a.ip}</td>
+                <td className="max-w-72 truncate font-mono text-xs text-stone-500" title={a.details || ''}>{a.details}</td>
+                <td className="font-mono text-xs text-stone-400">{a.ip}</td>
               </tr>
             ))}</tbody>
           </Table>

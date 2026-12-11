@@ -10,7 +10,7 @@ const { addDays, today, periodOf, addMonths } = require('../src/lib/dates');
 const PASSWORD = 'Passw0rd!';
 
 async function seed(db, config) {
-  await db.query(`TRUNCATE "session", notifications, audit_log, record_versions, disputes, consents, evidence, payments, rent_charges,
+  await db.query(`TRUNCATE "session", contact_messages, listing_interests, notifications, audit_log, record_versions, disputes, consents, evidence, payments, rent_charges,
     tenancies, units, property_managers, properties, users RESTART IDENTITY CASCADE`);
   const hash = await bcrypt.hash(PASSWORD, 10);
   const users = {};
@@ -53,6 +53,11 @@ async function seed(db, config) {
   const court = await property(users.owner2, 'Nyamirambo Court', 'Nyarugenge', 'Nyamirambo',
     [['C1', 1, 100000], ['C2', 2, 160000]]);
   await db.query('INSERT INTO property_managers (property_id, manager_id) VALUES ($1,$2)', [gardens.id, users.manager.id]);
+  // Newer buildings, mostly vacant, so the public Homes and Market pages have something to show.
+  const terrace = await property(users.owner2, 'Remera Terrace', 'Gasabo', 'Remera',
+    [['R1', 1, 130000], ['R2', 2, 210000], ['R3', 3, 320000]]);
+  const gikondo = await property(users.owner2, 'Gikondo Place', 'Kicukiro', 'Gikondo',
+    [['K1', 2, 170000], ['K2', 1, 110000], ['K3', 0, 85000]]);
 
   const now = today();
   const monthsAgo = (n, day = 1) => `${addMonths(periodOf(now), -n)}-${String(day).padStart(2, '0')}`;
@@ -140,6 +145,23 @@ async function seed(db, config) {
     [users.alice.id, users.owner2.id, 'Application for a flat at Nyamirambo Court']);
   await db.query(`INSERT INTO consents (subject_id, grantee_id, scope, purpose, expires_at) VALUES ($1,$2,'portfolio_summary',$3, now() + interval '30 days')`,
     [users.owner.id, users.lender.id, 'Loan application for renovation of Kacyiru Heights']);
+
+  // Publish some vacant units on the public Homes page.
+  const listings = [
+    [heights.units.A2, 'Second floor, balcony facing the city. Water tank and secure parking. Ten minutes walk to Kacyiru bus stop.', 3],
+    [heights.units.B1, 'Compact one-bedroom, ideal for a single professional. Prepaid electricity meter.', 9],
+    [terrace.units.R1, 'Quiet ground-floor flat near Remera market. Small garden shared with one neighbour.', 1],
+    [terrace.units.R2, 'Bright two-bedroom, tiled throughout, fitted kitchen. Close to Kigali Arena and the main road.', 5],
+    [terrace.units.R3, 'Family home on the top floor with a large living room and two bathrooms. Space for a car.', 12],
+    [gikondo.units.K1, 'Two bedrooms with built-in wardrobes. A short moto ride to the city centre.', 2],
+    [gikondo.units.K3, 'Studio for students or young workers. Water included in the rent.', 6],
+  ];
+  for (const [unit, note, daysAgo] of listings) {
+    await db.query(`UPDATE units SET listed=TRUE, listing_note=$1, listed_at=now() - make_interval(days => $2) WHERE id=$3`, [note, daysAgo, unit.id]);
+  }
+  await db.query(`INSERT INTO contact_messages (name, email, topic, message, created_at) VALUES
+    ('Aline K.', 'aline@example.rw', 'landlord', 'I own six flats in Kimironko. Can my manager record payments for me, or do I need to do it myself?', now() - interval '2 days'),
+    ('Mutesi B.', 'mutesi@example.rw', 'tenant', 'My landlord moved abroad. Can I still add my old tenancy if she confirms it later?', now() - interval '5 hours')`);
 
   return users;
 }

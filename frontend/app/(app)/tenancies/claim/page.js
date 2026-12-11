@@ -32,12 +32,12 @@ export default function Claim() {
           </Form>
         </Card>
         <Card title="How it gets verified">
-          <ol className="space-y-4 text-sm text-slate-600">
+          <ol className="space-y-4 text-sm text-stone-600">
             <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">1</span>The landlord or manager is notified and asked to confirm it.</li>
             <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">2</span>If they are not on the platform, upload your signed lease as evidence on the tenancy page.</li>
             <li className="flex gap-3"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">3</span>A reviewer checks it. Once accepted it counts as verified.</li>
           </ol>
-          <p className="mt-5 flex gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500"><Info className="size-4 shrink-0" />A record you enter yourself can never be confirmed by you.</p>
+          <p className="mt-5 flex gap-2 rounded-xl bg-stone-50 p-3 text-xs text-stone-500"><Info className="size-4 shrink-0" />A record you enter yourself can never be confirmed by you.</p>
         </Card>
       </div>
     </>

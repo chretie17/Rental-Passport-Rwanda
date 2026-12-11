@@ -58,13 +58,13 @@ async function pendingConfirmations(db, user) {
         (SELECT 1 FROM property_managers m WHERE m.property_id = p.id AND m.manager_id = $1))`;
   const tenancies = await db.many(
     `SELECT rec.id, t.id AS tenancy_id, p.name AS property_name, u.label AS unit_label, 'tenancy' AS kind,
-            rec.agreed_rent AS amount, rec.start_date AS date
-     FROM tenancies rec JOIN tenancies t ON t.id = rec.id JOIN units u ON u.id=t.unit_id JOIN properties p ON p.id=u.property_id
+            rec.agreed_rent AS amount, rec.start_date AS date, cb.full_name AS recorded_by
+     FROM tenancies rec JOIN tenancies t ON t.id = rec.id JOIN units u ON u.id=t.unit_id JOIN properties p ON p.id=u.property_id JOIN users cb ON cb.id=rec.created_by
      WHERE rec.confirmed_by IS NULL AND ${sideFilter}`, [user.id]);
   const payments = await db.many(
     `SELECT rec.id, t.id AS tenancy_id, p.name AS property_name, u.label AS unit_label, 'payment' AS kind,
-            rec.amount, rec.paid_date AS date
-     FROM payments rec JOIN tenancies t ON t.id = rec.tenancy_id JOIN units u ON u.id=t.unit_id JOIN properties p ON p.id=u.property_id
+            rec.amount, rec.paid_date AS date, cb.full_name AS recorded_by
+     FROM payments rec JOIN tenancies t ON t.id = rec.tenancy_id JOIN units u ON u.id=t.unit_id JOIN properties p ON p.id=u.property_id JOIN users cb ON cb.id=rec.created_by
      WHERE rec.confirmed_by IS NULL AND ${sideFilter}`, [user.id]);
-  return [...tenancies, ...payments];
+  return [...tenancies, ...payments].sort((a, b) => (a.date < b.date ? 1 : -1));
 }

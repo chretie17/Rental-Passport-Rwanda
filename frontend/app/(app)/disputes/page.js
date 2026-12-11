@@ -23,8 +23,8 @@ export default function Disputes() {
             <tbody>{list.map((d) => {
               const [l, t] = DISPUTE_TONE[d.status];
               return (
-                <tr key={d.id}><td className="text-slate-500 tabular-nums">{d.id}</td><td className="capitalize">{d.entity_type} #{d.entity_id}</td><td>{d.raised_by_name}</td>
-                  <td className="max-w-sm truncate text-slate-600">{d.reason}</td><td>{dt(d.created_at)}</td><td><Badge tone={t} dot>{l}</Badge></td>
+                <tr key={d.id}><td className="text-stone-500 tabular-nums">{d.id}</td><td className="capitalize">{d.entity_type} #{d.entity_id}</td><td>{d.raised_by_name}</td>
+                  <td className="max-w-sm truncate text-stone-600">{d.reason}</td><td>{dt(d.created_at)}</td><td><Badge tone={t} dot>{l}</Badge></td>
                   <td className="text-right"><Button size="sm" variant="secondary" href={`/disputes/${d.id}`}>Open</Button></td></tr>
               );
             })}</tbody>

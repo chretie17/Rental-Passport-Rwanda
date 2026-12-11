@@ -33,13 +33,13 @@ export default function Consents() {
         <div className="space-y-6 xl:col-span-2">
           <Card title={`Active access (${active.length})`} flush>
             {active.length ? (
-              <ul className="divide-y divide-slate-100">{active.map((c) => (
+              <ul className="divide-y divide-stone-100">{active.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
                   <Avatar name={c.grantee_name} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{c.grantee_name} <span className="font-normal text-slate-500">· {c.institution || ROLE[c.grantee_role]}</span></p>
-                    <p className="truncate text-sm text-slate-500">{c.purpose}</p>
-                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-400"><Clock className="size-3" />Granted {dt(c.created_at)} · expires {dt(c.expires_at)}</p>
+                    <p className="font-medium">{c.grantee_name} <span className="font-normal text-stone-500">· {c.institution || ROLE[c.grantee_role]}</span></p>
+                    <p className="truncate text-sm text-stone-500">{c.purpose}</p>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-stone-400"><Clock className="size-3" />Granted {dt(c.created_at)} · expires {dt(c.expires_at)}</p>
                   </div>
                   <Button size="sm" variant="danger-outline" icon={ShieldOff} onClick={async () => {
                     if (await action(() => api(`/consents/${c.id}/revoke`, { method: 'POST' }), { confirm: { title: `Withdraw access for ${c.grantee_name}?`, message: 'Their access stops immediately.', danger: true, confirmLabel: 'Withdraw' } })) reload();
@@ -53,22 +53,22 @@ export default function Consents() {
               <Table>
                 <thead><tr><th>Recipient</th><th>Purpose</th><th>Granted</th><th>Ended</th></tr></thead>
                 <tbody>{past.map((c) => (
-                  <tr key={c.id}><td className="font-medium">{c.grantee_name}</td><td className="max-w-xs truncate text-slate-600">{c.purpose}</td><td>{dt(c.created_at)}</td>
+                  <tr key={c.id}><td className="font-medium">{c.grantee_name}</td><td className="max-w-xs truncate text-stone-600">{c.purpose}</td><td>{dt(c.created_at)}</td>
                     <td>{c.revoked_at ? <Badge tone="neutral">Withdrawn {dt(c.revoked_at)}</Badge> : <Badge tone="neutral">Expired {dt(c.expires_at)}</Badge>}</td></tr>
                 ))}</tbody>
               </Table>
             </Card>
           )}
         </div>
-        <Card title="Who looked" description="Every view of your data is logged." actions={<History className="size-4 text-slate-400" />}>
+        <Card title="Who looked" description="Every view of your data is logged." actions={<History className="size-4 text-stone-400" />}>
           {data.accessLog.length ? (
-            <ol className="relative space-y-4 border-l border-slate-200 pl-5">{data.accessLog.slice(0, 40).map((a) => {
+            <ol className="relative space-y-4 border-l border-stone-200 pl-5">{data.accessLog.slice(0, 40).map((a) => {
               const [label, tone] = ACTION[a.action] || [a.action.replaceAll('_', ' '), 'neutral'];
               return (
                 <li key={a.id} className="relative">
                   <span className={`absolute -left-[26px] top-1 size-2.5 rounded-full ring-4 ring-white ${tone === 'bad' ? 'bg-rose-500' : 'bg-brand-500'}`} />
                   <p className="text-sm font-medium">{a.actor_name || 'System'}</p>
-                  <p className="text-xs text-slate-500">{label} · {ago(a.created_at)}</p>
+                  <p className="text-xs text-stone-500">{label} · {ago(a.created_at)}</p>
                 </li>
               );
             })}</ol>

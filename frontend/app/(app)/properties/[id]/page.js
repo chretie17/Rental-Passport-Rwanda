@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { DoorOpen, Plus, UserPlus, KeyRound, BarChart3, Trash2, MapPin, Users } from 'lucide-react';
+import { DoorOpen, Plus, UserPlus, KeyRound, BarChart3, Trash2, MapPin, Users, Megaphone, IdCard } from 'lucide-react';
 import { useAction, useAuth, useData } from '@/components/Providers';
 import { api } from '@/lib/api';
 import { Avatar, Badge, Button, Card, EmptyState, Field, Form, LevelBadge, Modal, PageHeader, PageLoading, Table } from '@/components/ui';
-import { dt, levelOf, rwf } from '@/lib/format';
+import { ago, dt, levelOf, rwf } from '@/lib/format';
 
 export default function PropertyPage() {
   const { id } = useParams();
@@ -14,7 +14,8 @@ export default function PropertyPage() {
   const action = useAction();
   const [modal, setModal] = useState(null);
   if (!data) return <PageLoading error={error} />;
-  const { property: p, units, managers, tenancies, isOwner } = data;
+  const { property: p, units, managers, tenancies, interests = [], isOwner } = data;
+  const canList = ['owner', 'manager'].includes(user.role);
   const submit = (path) => async (v) => { const r = await api(path, { method: 'POST', body: v }); setModal(null); await reload(); return r; };
   const canRecord = user.role !== 'admin' && units.length > 0;
 
@@ -32,10 +33,15 @@ export default function PropertyPage() {
         <Card className="xl:col-span-2" title={`Units (${units.length})`} flush>
           {units.length ? (
             <Table>
-              <thead><tr><th>Unit</th><th className="num">Bedrooms</th><th className="num">Listed rent</th><th>Current tenant</th></tr></thead>
+              <thead><tr><th>Unit</th><th className="num">Bedrooms</th><th className="num">Rent</th><th>Current tenant</th>{canList && <th>Public listing</th>}</tr></thead>
               <tbody>{units.map((u) => (
                 <tr key={u.id}><td className="font-medium">{u.label}</td><td className="num">{u.bedrooms}</td><td className="num">{rwf(u.monthly_rent)}</td>
-                  <td>{u.current_tenant ? <span className="flex items-center gap-2"><Avatar name={u.current_tenant} size="sm" />{u.current_tenant}</span> : <Badge tone="warn">Vacant</Badge>}</td></tr>
+                  <td>{u.current_tenant ? <span className="flex items-center gap-2"><Avatar name={u.current_tenant} size="sm" />{u.current_tenant}</span> : <Badge tone="warn">Vacant</Badge>}</td>
+                  {canList && <td>{u.current_tenant ? <span className="text-xs text-stone-400">Let</span> : u.listed
+                    ? <span className="flex items-center gap-2"><Badge tone="good" dot>On Homes page</Badge>
+                        <button className="text-xs font-medium text-stone-500 hover:text-rose-700" onClick={async () => { if (await action(() => api(`/units/${u.id}/listing`, { method: 'POST', body: { listed: false } }), { confirm: { title: `Take ${u.label} off the Homes page?`, message: 'People will no longer see it or be able to show interest.', confirmLabel: 'Take it down' } })) reload(); }}>Take down</button>
+                        <a href={`/homes/${u.id}`} target="_blank" rel="noreferrer" className="text-xs font-medium text-brand-700 hover:underline">View</a></span>
+                    : <Button size="sm" variant="secondary" icon={Megaphone} onClick={() => setModal({ list: u })}>List publicly</Button>}</td>}</tr>
               ))}</tbody>
             </Table>
           ) : <EmptyState icon={DoorOpen} title="No units yet" action={<Button icon={Plus} onClick={() => setModal('unit')}>Add unit</Button>} />}
@@ -45,8 +51,8 @@ export default function PropertyPage() {
             <ul className="space-y-3">{managers.map((m) => (
               <li key={m.id} className="flex items-center gap-3">
                 <Avatar name={m.full_name} />
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{m.full_name}</p><p className="truncate text-xs text-slate-500">{m.email}</p></div>
-                {isOwner && <button className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Remove manager"
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{m.full_name}</p><p className="truncate text-xs text-stone-500">{m.email}</p></div>
+                {isOwner && <button className="rounded-lg p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Remove manager"
                   onClick={async () => { if (await action(() => api(`/properties/${p.id}/managers/${m.id}`, { method: 'DELETE' }), { confirm: { title: `Remove ${m.full_name}?`, message: 'They will lose access to this property.', danger: true, confirmLabel: 'Remove' }, success: 'Manager removed.' })) reload(); }}><Trash2 className="size-4" /></button>}
               </li>
             ))}</ul>
@@ -60,13 +66,35 @@ export default function PropertyPage() {
             <thead><tr><th>Unit</th><th>Tenant</th><th>Period</th><th className="num">Rent</th><th>Verification</th><th /></tr></thead>
             <tbody>{tenancies.map((t) => (
               <tr key={t.id}><td className="font-medium">{t.unit_label}</td><td>{t.tenant_name}</td>
-                <td className="text-slate-600">{dt(t.start_date)} – {t.end_date ? dt(t.end_date) : 'present'}</td><td className="num">{rwf(t.agreed_rent)}</td>
+                <td className="text-stone-600">{dt(t.start_date)} – {t.end_date ? dt(t.end_date) : 'present'}</td><td className="num">{rwf(t.agreed_rent)}</td>
                 <td><LevelBadge level={levelOf(t, t.disputed)} /></td><td className="text-right"><Button size="sm" variant="secondary" href={`/tenancies/${t.id}`}>Open</Button></td></tr>
             ))}</tbody>
           </Table>
         ) : <EmptyState icon={KeyRound} title="No tenancies recorded" />}
       </Card>
 
+      {canList && (
+        <Card className="mt-6" title={`People interested (${interests.length})`} description="Tenants who asked about your listed homes. Where they shared their passport, you can open it while the share lasts." flush>
+          {interests.length ? (
+            <ul className="divide-y divide-line/70">{interests.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-start gap-4 px-5 py-4">
+                <Avatar name={i.tenant_name} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm"><span className="font-medium text-ink-900">{i.tenant_name}</span> <span className="text-stone-500">asked about {i.unit_label} · {ago(i.created_at)}</span></p>
+                  {i.message && <p className="mt-1 text-sm text-stone-700">&ldquo;{i.message}&rdquo;</p>}
+                </div>
+                {i.passport_shared ? <Button size="sm" variant="secondary" href={`/shared/history/${i.tenant_id}`} icon={IdCard}>Open passport</Button> : <span className="text-xs text-stone-400">Passport not shared</span>}
+              </li>
+            ))}</ul>
+          ) : <EmptyState icon={Megaphone} title="No one has asked yet">List a vacant unit and interested tenants will show up here.</EmptyState>}
+        </Card>
+      )}
+
+      <Modal open={!!modal?.list} onClose={() => setModal(null)} title={`List ${modal?.list?.label || ''} on the Homes page`} description="Anyone can see the home, its rent and your description. Your name and contact details are not shown.">
+        <Form submitLabel="Publish listing" submitIcon={Megaphone} onSubmit={async (v) => { const r = await api(`/units/${modal.list.id}/listing`, { method: 'POST', body: { listed: true, listing_note: v.listing_note } }); setModal(null); await reload(); return r; }}>
+          <Field label="Describe the home" hint="What would you want to know if you were renting it? Floor, light, water, parking, what's nearby."><textarea name="listing_note" rows={4} maxLength={400} defaultValue={modal?.list?.listing_note || ''} className="input" /></Field>
+        </Form>
+      </Modal>
       <Modal open={modal === 'unit'} onClose={() => setModal(null)} title="Add a unit">
         <Form submitLabel="Add unit" submitIcon={Plus} onSubmit={submit(`/properties/${p.id}/units`)}>
           <div className="grid gap-4 sm:grid-cols-3">

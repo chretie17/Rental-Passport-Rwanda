@@ -1,198 +1,231 @@
 'use client';
 import Link from 'next/link';
-import {
-  ShieldCheck, Users, Share2, Scale, BarChart3, Landmark, ArrowRight, CheckCircle2, Fingerprint, Lock, FileCheck2,
-  KeyRound, Eye, Check, AlertTriangle, Building2, IdCard, Sparkles,
-} from 'lucide-react';
-import Logo from '@/components/Logo';
+import { ArrowRight, ArrowUpRight, Check, ShieldCheck, Lock, Eye, MessageCircle, KeyRound, FileText } from 'lucide-react';
+import PublicLayout, { useHome } from '@/components/public/PublicLayout';
+import ListingCard from '@/components/public/ListingCard';
+import Imigongo from '@/components/Imigongo';
 import { Button } from '@/components/ui';
-import { useAuth } from '@/components/Providers';
+import { useData } from '@/components/Providers';
+import { pct, rwf } from '@/lib/format';
 
-const FEATURES = [
-  [FileCheck2, 'Two-party verification', 'A record entered by a landlord only counts once the tenant confirms it, and the other way round. Evidence reviewed by an independent reviewer also counts.'],
-  [Share2, 'Tenant-controlled sharing', 'Tenants decide who sees their history, for what purpose and for how long. Access can be withdrawn instantly.'],
-  [Scale, 'Fair dispute process', 'Wrong records are disputed, reviewed and corrected as a new version. Disputed months never count against anyone.'],
-  [BarChart3, 'Property performance', 'Owners see occupancy, rent charged versus received, collection and on-time rates for every property and month.'],
-  [Landmark, 'Authorized lender summaries', 'Banks and microfinance institutions receive aggregate rental-income summaries, with the verified share shown and no tenant data.'],
-  [Fingerprint, 'Tamper-evident history', 'Every version of every record is chained with SHA-256. Any change to the past is detected immediately.'],
-];
-
-const STEPS = [
-  [Building2, 'Record', 'Owners register properties, units and tenancies. Rent months are generated automatically from the agreed terms.'],
-  [CheckCircle2, 'Verify', 'Payments are confirmed by the other party or backed by mobile-money and bank evidence.'],
-  [Share2, 'Share', 'The tenant grants a landlord or lender time-limited access to their verified passport.'],
-  [Scale, 'Correct', 'Any party can dispute a record. A reviewer decides and the full history stays auditable.'],
-];
-
-function PassportPreview() {
-  const months = ['good', 'good', 'good', 'warn', 'good', 'good', 'good', 'good', 'good', 'good', 'good', 'good'];
+function PassportBooklet() {
+  const months = ['ok', 'ok', 'ok', 'late', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok'];
   return (
-    <div className="relative">
-      <div className="absolute -inset-6 rounded-[2rem] bg-gradient-to-tr from-gold-400/30 via-brand-400/20 to-transparent blur-2xl" />
-      <div className="relative rounded-3xl border border-white/10 bg-white p-6 text-slate-900 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-sm font-semibold text-white">AU</span>
-            <div><p className="font-semibold">Alice Uwimana</p><p className="text-xs text-slate-500">Rental passport · 2 tenancies · 30 months</p></div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-600/15"><ShieldCheck className="size-3.5" />Verified</span>
-        </div>
-        <div className="mt-6 grid grid-cols-3 gap-3">
-          {[['96.7%', 'On time'], ['28/30', 'Months verified'], ['0', 'Unpaid']].map(([v, l]) => (
-            <div key={l} className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-semibold tabular-nums">{v}</p><p className="text-xs text-slate-500">{l}</p></div>
-          ))}
-        </div>
-        <p className="mt-6 mb-2 text-xs font-medium text-slate-500">Last 12 months</p>
-        <div className="grid grid-cols-12 gap-1">
-          {months.map((t, i) => (
-            <div key={i} className={`grid h-8 place-items-center rounded-md ${t === 'good' ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-amber-950'}`}>
-              {t === 'good' ? <Check className="size-3.5" /> : <AlertTriangle className="size-3.5" />}
+    <div className="relative mx-auto w-full max-w-md">
+      <div className="absolute inset-0 translate-x-3 translate-y-3 rotate-2 rounded-2xl bg-paper-2" />
+      <div className="relative -rotate-1 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_30px_60px_-30px_rgba(31,27,23,0.35)]">
+        <Imigongo className="block h-3 w-full" />
+        <div className="p-7">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-[10px] font-semibold tracking-[0.22em] text-brand-600 uppercase">Rental passport</p>
+              <p className="mt-2 font-display text-2xl text-ink-900">Alice Uwimana</p>
+              <p className="text-sm text-stone-500">2 homes · 31 months of rent</p>
             </div>
-          ))}
-        </div>
-        <div className="mt-6 flex items-center justify-between rounded-xl border border-dashed border-slate-200 p-3 text-xs">
-          <span className="flex items-center gap-2 text-slate-600"><Eye className="size-4 text-brand-600" />Shared with Nyamirambo Court · 14 days</span>
-          <span className="font-medium text-rose-600">Withdraw</span>
+            <div className="grid size-20 rotate-[-12deg] place-items-center rounded-full border-2 border-dashed border-brand-500 text-center text-[10px] leading-tight font-bold tracking-wider text-brand-600 uppercase">
+              Confirmed<br />both sides
+            </div>
+          </div>
+          <dl className="mt-7 grid grid-cols-3 border-y border-line py-4 text-center">
+            {[['97%', 'paid on time'], ['28', 'months verified'], ['0', 'unpaid']].map(([v, l]) => (
+              <div key={l}><dt className="font-display text-2xl text-ink-900">{v}</dt><dd className="text-xs text-stone-500">{l}</dd></div>
+            ))}
+          </dl>
+          <p className="mt-5 text-xs text-stone-500">The last twelve months</p>
+          <div className="mt-2 grid grid-cols-12 gap-1">
+            {months.map((m, i) => <span key={i} className={`h-6 rounded-sm ${m === 'ok' ? 'bg-emerald-600/85' : 'bg-gold-400'}`} title={m === 'ok' ? 'On time' : 'A few days late'} />)}
+          </div>
+          <p className="mt-5 flex items-center justify-between rounded-lg bg-paper px-3 py-2.5 text-xs text-stone-600">
+            <span className="flex items-center gap-2"><Eye className="size-3.5 text-brand-600" />Shared with a landlord until 23 Dec</span>
+            <span className="font-medium text-brand-700">Stop sharing</span>
+          </p>
         </div>
       </div>
     </div>
   );
 }
 
+const STEPS = [
+  ['Your landlord records the tenancy', 'The home, the rent you agreed and the day it is due. Each month’s rent appears on its own.'],
+  ['You both confirm what happened', 'When rent is paid, one of you records it and the other confirms. A receipt or mobile-money message works too.'],
+  ['You decide who sees it', 'Applying for a new place or a loan? Share your record with that one person, for as long as you choose.'],
+  ['Mistakes get fixed, fairly', 'If something is wrong, raise it. An independent reviewer decides, and the old version is kept, never erased.'],
+];
+
+const FAQ = [
+  ['Is there a score that judges me?', 'No. Your passport shows plain facts: which months were paid on time, late or not at all, and how each one was confirmed. People reading it make their own judgement.'],
+  ['Can my landlord write anything they like about me?', 'No. A record only counts as verified once you confirm it or a reviewer checks evidence. If you disagree, you can dispute it, and that month is left out until it is decided.'],
+  ['Who can see my history?', 'Only people you share it with, for the time you choose, up to 90 days. You can stop sharing at any moment, and you can see every time someone looked.'],
+];
+
 export default function Landing() {
-  const { user } = useAuth();
-  const home = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : null;
+  const home = useHome();
+  const { data: listings } = useData('/public/listings');
+  const { data: stats } = useData('/public/stats');
   return (
-    <div className="bg-white">
-      <header className="absolute inset-x-0 top-0 z-20">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-          <Logo light />
-          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-300 md:flex">
-            <a href="#features" className="hover:text-white">Features</a>
-            <a href="#how" className="hover:text-white">How it works</a>
-            <a href="#who" className="hover:text-white">Who it serves</a>
-            <a href="#security" className="hover:text-white">Security</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            {home ? <Button href={home} variant="gold" icon={ArrowRight}>Open dashboard</Button> : (
-              <>
-                <Link href="/login" className="rounded-lg px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">Sign in</Link>
-                <Button href="/register" variant="gold">Get started</Button>
-              </>
-            )}
+    <PublicLayout>
+      {/* Opening */}
+      <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pt-16 pb-20 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase">For tenants, landlords and lenders in Rwanda</p>
+          <h1 className="mt-5 text-[44px] leading-[1.04] font-normal text-ink-900 sm:text-6xl">
+            Paid your rent on time? <span className="text-accent-serif">Now you can prove it.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600">
+            Rental Passport turns the rent you pay into a record that you and your landlord both confirm. Take it with you
+            to your next home or to your bank, and show it only to the people you choose.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button href={home || '/register'} size="lg" icon={ArrowRight}>{home ? 'Go to my dashboard' : 'Start my passport'}</Button>
+            <Button href="/homes" size="lg" variant="secondary">Browse homes to rent</Button>
+          </div>
+          <p className="mt-6 text-sm text-stone-500">Want a look first? <Link href="/login" className="font-medium text-ink-900 underline decoration-brand-400 underline-offset-4 hover:decoration-brand-600">Sign in with a demo account</Link>.</p>
+        </div>
+        <PassportBooklet />
+      </section>
+
+      {/* Why */}
+      <section className="border-y border-line bg-white">
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[1fr_1.2fr]">
+          <h2 className="text-3xl leading-tight font-normal text-ink-900 sm:text-4xl">Most of Kigali rents. Almost none of it counts for anything.</h2>
+          <div className="space-y-5 text-[17px] leading-relaxed text-stone-600">
+            <p>A family can pay rent faithfully for years and still arrive at a new landlord with nothing but a phone number for a reference. Banks see the same gap: a good tenant and a risky one look identical on paper.</p>
+            <p>Landlords have their own worries: did the last tenant really pay, and how are my buildings actually doing? Rental Passport gives everyone the same honest record, confirmed by both sides, shared only with permission.</p>
           </div>
         </div>
-      </header>
+      </section>
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-ink-900 via-ink-950 to-[#1b0f3d] pt-36 pb-28 text-white">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
-        <div className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-600/35 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-48 -left-24 size-[30rem] rounded-full bg-violet-600/25 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-gold-300"><Sparkles className="size-3.5" />Fintech for Rwanda&apos;s rental market</span>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">Your rental history, <span className="text-brand-gradient">verified</span>.</h1>
-            <p className="mt-6 max-w-xl text-lg text-slate-300">Rental Passport replaces informal references with records confirmed by both tenant and landlord. Tenants control who sees them; owners see how their properties perform; lenders get authorized, evidence-based summaries.</p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Button href={home || '/register'} variant="gold" size="lg" icon={ArrowRight}>{home ? 'Open dashboard' : 'Create your passport'}</Button>
-              <Button href="/login" size="lg" className="!bg-none !bg-white/10 !text-white !shadow-none ring-1 ring-white/15 hover:!bg-white/15">Try the demo</Button>
+      {/* How */}
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="max-w-xl text-3xl font-normal text-ink-900 sm:text-4xl">How it works, in four steps</h2>
+          <Link href="/how-it-works" className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800">The longer version <ArrowUpRight className="size-4" /></Link>
+        </div>
+        <ol className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2">
+          {STEPS.map(([title, text], i) => (
+            <li key={title} className="flex gap-6">
+              <span className="font-display text-5xl leading-none font-light text-brand-500">{i + 1}</span>
+              <div className="border-t border-line pt-4">
+                <h3 className="text-xl font-medium text-ink-900">{title}</h3>
+                <p className="mt-2 leading-relaxed text-stone-600">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Homes */}
+      <section className="bg-paper-2/60 py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-normal text-ink-900 sm:text-4xl">Homes available now</h2>
+              <p className="mt-2 text-stone-600">Listed by landlords on Rental Passport. Show interest and share your record in one step.</p>
             </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
-              {['Consent-based access', 'Disputes reviewed fairly', 'Facts, not hidden scores'].map((t) => <li key={t} className="flex items-center gap-2"><CheckCircle2 className="size-4 text-gold-400" />{t}</li>)}
-            </ul>
+            <Button href="/homes" variant="secondary" icon={ArrowRight}>See all homes</Button>
           </div>
-          <PassportPreview />
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {(listings?.listings || []).slice(0, 3).map((l) => <ListingCard key={l.id} l={l} />)}
+            {listings && !listings.listings.length && <p className="text-stone-500">No homes are listed right now. Check back soon.</p>}
+          </div>
         </div>
       </section>
 
-      <section className="border-b border-slate-100 bg-slate-50">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 py-10 md:grid-cols-4">
-          {[['2 parties', 'confirm every verified record'], ['≤ 90 days', 'maximum sharing period'], ['SHA-256', 'hash-chained record ledger'], ['0', 'opaque tenant scores']].map(([v, l]) => (
-            <div key={l}><p className="text-2xl font-semibold text-brand-600">{v}</p><p className="text-sm text-slate-500">{l}</p></div>
-          ))}
-        </div>
-      </section>
-
-      <section id="features" className="mx-auto max-w-7xl px-6 py-24">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-brand-600">Features</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">One trusted record, many fair decisions</h2>
-          <p className="mt-4 text-lg text-slate-600">The same verified data supports tenant screening, property monitoring and loan assessment, each with its own permission.</p>
-        </div>
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(([Icon, title, text]) => (
-            <div key={title} className="group rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lg hover:shadow-brand-900/5">
-              <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white"><Icon className="size-5" /></span>
-              <h3 className="mt-5 font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="how" className="bg-slate-50 py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <p className="text-sm font-semibold text-brand-600">How it works</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">From a signed lease to a trusted passport</h2>
-          <ol className="mt-14 grid gap-6 md:grid-cols-4">
-            {STEPS.map(([Icon, title, text], i) => (
-              <li key={title} className="relative rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200">
-                <span className="text-xs font-semibold text-slate-400">Step {i + 1}</span>
-                <span className="mt-3 grid size-10 place-items-center rounded-full bg-brand-gradient text-white shadow-md shadow-brand-600/30"><Icon className="size-5" /></span>
-                <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm text-slate-600">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="who" className="mx-auto max-w-7xl px-6 py-24">
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Built for everyone in the rental decision</h2>
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+      {/* Who */}
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <h2 className="max-w-2xl text-3xl font-normal text-ink-900 sm:text-4xl">One record, three people who benefit</h2>
+        <div className="mt-12 grid gap-10 lg:grid-cols-3">
           {[
-            [IdCard, 'Tenants', ['A portable, verified rental history', 'Share with a landlord in one step', 'See every view of your data', 'Dispute anything that is wrong']],
-            [Building2, 'Owners & managers', ['Occupancy and income by property', 'Collection and on-time rates by month', 'Review applicants with their consent', 'Agree payment arrangements on record']],
-            [Landmark, 'Banks & microfinance', ['Owner-authorized income summaries', 'Verified share of income shown', 'No tenant personal data', 'Supports your own due diligence']],
-          ].map(([Icon, title, points]) => (
-            <div key={title} className="rounded-2xl border border-slate-200 p-8">
-              <Icon className="size-7 text-brand-600" />
-              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-slate-600">{points.map((p) => <li key={p} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-brand-600" />{p}</li>)}</ul>
+            ['If you rent', ['A history that moves with you', 'Share it with a landlord in a minute', 'See exactly who looked, and when', 'Challenge anything that is wrong']],
+            ['If you own or manage homes', ['Rent, occupancy and late payments per building', 'Know what was paid, without arguments', 'Check an applicant, with their consent', 'List vacant units for free']],
+            ['If you lend', ['Rental income confirmed by both sides', 'The verified share shown clearly', 'No tenant names or personal details', 'Only with the owner’s permission']],
+          ].map(([title, points]) => (
+            <div key={title} className="border-t-2 border-ink-900 pt-5">
+              <h3 className="text-xl font-medium text-ink-900">{title}</h3>
+              <ul className="mt-5 space-y-3 text-[15px] text-stone-600">
+                {points.map((p) => <li key={p} className="flex gap-3"><Check className="mt-0.5 size-4 shrink-0 text-brand-600" />{p}</li>)}
+              </ul>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="security" className="bg-gradient-to-br from-ink-900 to-ink-950 py-24 text-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold text-gold-400">Security & data protection</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Sensitive data, handled responsibly</h2>
-            <p className="mt-4 text-lg text-slate-300">Rental and payment histories are personal and financial information. The platform is designed around consent, least privilege and a complete audit trail.</p>
+      {/* Market */}
+      {stats?.market && (
+        <section className="border-y border-line bg-white">
+          <div className="mx-auto max-w-6xl px-6 py-20">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-normal text-ink-900 sm:text-4xl">The rental market, in the open</h2>
+                <p className="mt-2 max-w-xl text-stone-600">Totals across every home on the platform over the last twelve months. Never anyone&rsquo;s personal record.</p>
+              </div>
+              <Button href="/market" variant="secondary" icon={ArrowRight}>Explore the numbers</Button>
+            </div>
+            <dl className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4">
+              {[
+                [pct(stats.market.onTimeRate, 0), 'of rent paid on time'],
+                [pct(stats.market.occupancyRate, 0), 'of homes occupied'],
+                [stats.counts.confirmed_tenancies, 'tenancies confirmed by both sides'],
+                [stats.byBedrooms.find((b) => b.bedrooms === 2) ? rwf(stats.byBedrooms.find((b) => b.bedrooms === 2).avg_rent) : stats.counts.units, stats.byBedrooms.find((b) => b.bedrooms === 2) ? 'average rent, two bedrooms' : 'homes on the platform'],
+              ].map(([v, l]) => (
+                <div key={l} className="border-l-2 border-brand-500 pl-5"><dt className="font-display text-4xl text-ink-900 tabular-nums">{v}</dt><dd className="mt-1 text-sm text-stone-600">{l}</dd></div>
+              ))}
+            </dl>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[[Lock, 'Encrypted identity data', 'National IDs are encrypted with AES-256-GCM and only ever shown masked.'], [KeyRound, 'Role-based access', 'Every record is checked against who is asking. No one can reach another user\'s data.'], [FileCheck2, 'Complete audit trail', 'Sign-ins, views of shared data and every change are logged, append-only.'], [Fingerprint, 'Tamper detection', 'A hash chain over every record version proves the history was not altered.']].map(([Icon, t, d]) => (
-              <div key={t} className="rounded-2xl border border-white/10 bg-white/5 p-5"><Icon className="size-5 text-gold-400" /><p className="mt-3 font-semibold">{t}</p><p className="mt-1 text-sm text-slate-400">{d}</p></div>
+        </section>
+      )}
+
+      {/* Privacy */}
+      <section className="bg-ink-900 text-paper">
+        <Imigongo variant="diamond" className="block h-10 w-full" dark />
+        <div className="mx-auto grid max-w-6xl gap-14 px-6 py-20 lg:grid-cols-2">
+          <div>
+            <h2 className="text-3xl font-normal sm:text-4xl">Your record is yours. We built it that way on purpose.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-stone-400">Rent and payment history is personal and financial information. Here is what that means in practice.</p>
+          </div>
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+            {[
+              [KeyRound, 'Nobody looks without your say-so', 'Each share names one person, a reason and an end date.'],
+              [Eye, 'You see every visit', 'Every time someone opens your record, it shows up in your history.'],
+              [Lock, 'Your ID number is locked away', 'National IDs are encrypted and only shown partly hidden.'],
+              [FileText, 'The past can’t be rewritten', 'Each change is stored as a new version, linked to the one before it.'],
+            ].map(([Icon, t, d]) => (
+              <li key={t}><Icon className="size-5 text-gold-400" /><p className="mt-3 font-medium text-paper">{t}</p><p className="mt-1 text-sm leading-relaxed text-stone-400">{d}</p></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Questions */}
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+          <div>
+            <h2 className="text-3xl font-normal text-ink-900 sm:text-4xl">Fair questions</h2>
+            <p className="mt-3 text-stone-600">More answers on the <Link href="/faq" className="font-medium text-ink-900 underline decoration-brand-400 underline-offset-4">questions page</Link>, or <Link href="/contact" className="font-medium text-ink-900 underline decoration-brand-400 underline-offset-4">ask us directly</Link>.</p>
+          </div>
+          <div className="divide-y divide-line border-y border-line">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl text-ink-900">{q}<span className="text-2xl font-light text-brand-600 transition group-open:rotate-45">+</span></summary>
+                <p className="mt-3 max-w-2xl leading-relaxed text-stone-600">{a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-r from-brand-600 via-brand-700 to-violet-700 p-10 shadow-xl shadow-brand-900/20 text-white md:flex-row md:items-center">
-          <div><h2 className="text-2xl font-semibold sm:text-3xl">Ready to see it in action?</h2><p className="mt-2 text-brand-100">Sign in with a demo account and explore every role.</p></div>
-          <Button href={home || '/login'} variant="gold" size="lg" icon={ArrowRight}>{home ? 'Open dashboard' : 'Explore the demo'}</Button>
+      {/* Closing */}
+      <section className="mx-auto max-w-6xl px-6">
+        <div className="relative overflow-hidden rounded-2xl border border-line bg-white px-8 py-14 text-center sm:px-16">
+          <ShieldCheck className="mx-auto size-8 text-brand-600" />
+          <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-normal text-ink-900 sm:text-4xl">Start keeping the record you&rsquo;ve already earned.</h2>
+          <p className="mx-auto mt-3 max-w-lg text-stone-600">It takes a couple of minutes to sign up. An administrator confirms your identity, and then you&rsquo;re ready.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button href={home || '/register'} size="lg">{home ? 'Go to my dashboard' : 'Create an account'}</Button>
+            <Button href="/contact" size="lg" variant="secondary"><MessageCircle className="size-4" />Talk to us</Button>
+          </div>
         </div>
       </section>
-
-      <footer className="border-t border-slate-100">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-6 py-10 text-sm text-slate-500 md:flex-row md:items-center">
-          <Logo />
-          <p>Final-year project prototype in collaboration with CONTEXT LTD, Kigali. All demo data is simulated.</p>
-        </div>
-      </footer>
-    </div>
+    </PublicLayout>
   );
 }
-

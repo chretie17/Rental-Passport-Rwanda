@@ -173,6 +173,34 @@ CREATE TABLE IF NOT EXISTS "session" (
 CREATE INDEX IF NOT EXISTS idx_session_expire ON "session" (expire);
 DELETE FROM "session" WHERE expire < now();
 
+-- Public listings: an owner or manager can advertise a vacant unit on the public "Homes" page.
+ALTER TABLE units ADD COLUMN IF NOT EXISTS listed BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS listing_note TEXT;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS listed_at TIMESTAMPTZ;
+
+-- A tenant tells the landlord they are interested in a listed unit (optionally sharing their passport).
+CREATE TABLE IF NOT EXISTS listing_interests (
+  id          SERIAL PRIMARY KEY,
+  unit_id     INT NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  tenant_id   INT NOT NULL REFERENCES users(id),
+  message     TEXT,
+  consent_id  INT REFERENCES consents(id),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (unit_id, tenant_id)
+);
+
+-- Messages sent from the public contact page, read by administrators.
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id          SERIAL PRIMARY KEY,
+  name        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  topic       TEXT NOT NULL,
+  message     TEXT NOT NULL,
+  ip          TEXT,
+  handled_at  TIMESTAMPTZ,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE INDEX IF NOT EXISTS idx_audit_action_time ON audit_log(action, created_at);
 CREATE INDEX IF NOT EXISTS idx_tenancies_tenant ON tenancies(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tenancies_unit ON tenancies(unit_id);

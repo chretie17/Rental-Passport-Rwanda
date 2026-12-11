@@ -33,7 +33,7 @@ function createApp({ db, config }) {
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   const ctx = { db, config };
-  for (const name of ['auth', 'dashboard', 'properties', 'tenancies', 'evidence', 'disputes', 'consents', 'reports', 'admin']) {
+  for (const name of ['auth', 'dashboard', 'properties', 'tenancies', 'evidence', 'disputes', 'consents', 'reports', 'admin', 'public']) {
     app.use('/api', require(`./routes/${name}`)(ctx));
   }
 

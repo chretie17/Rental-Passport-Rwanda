@@ -18,10 +18,10 @@ export default function Shared() {
             <Card key={c.id}>
               <div className="flex items-start gap-3">
                 <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon className="size-5" /></span>
-                <div className="min-w-0"><p className="font-semibold">{c.subject_name}</p><p className="text-sm text-slate-500">{history ? 'Rental history' : 'Portfolio summary'}</p></div>
+                <div className="min-w-0"><p className="font-semibold">{c.subject_name}</p><p className="text-sm text-stone-500">{history ? 'Rental history' : 'Portfolio summary'}</p></div>
               </div>
-              <p className="mt-4 text-sm text-slate-600">{c.purpose}</p>
-              <p className="mt-2 flex items-center gap-1 text-xs text-slate-400"><Clock className="size-3" />Until {dt(c.expires_at)}</p>
+              <p className="mt-4 text-sm text-stone-600">{c.purpose}</p>
+              <p className="mt-2 flex items-center gap-1 text-xs text-stone-400"><Clock className="size-3" />Until {dt(c.expires_at)}</p>
               <Button className="mt-4 w-full" href={`/shared/${history ? 'history' : 'portfolio'}/${c.subject_id}`}>Open<ArrowRight className="size-4" /></Button>
             </Card>
           );

@@ -34,7 +34,7 @@ function Reports() {
         <Table>
           <thead><tr><th>Property</th><th className="num">Units</th><th>Occupancy</th><th className="num">Charged</th><th className="num">Received</th><th className="num">Collection</th><th className="num">On time</th><th className="num">Verified</th><th /></tr></thead>
           <tbody>{data.properties.map((p) => (
-            <tr key={p.id}><td><p className="font-medium">{p.name}</p><p className="text-xs text-slate-500">{p.district}</p></td><td className="num">{p.units}</td>
+            <tr key={p.id}><td><p className="font-medium">{p.name}</p><p className="text-xs text-stone-500">{p.district}</p></td><td className="num">{p.units}</td>
               <td className="w-40"><div className="flex items-center gap-2"><Progress value={p.totals.occupancyRate} /><span className="w-10 text-xs tabular-nums">{pct(p.totals.occupancyRate, 0)}</span></div></td>
               <td className="num">{rwf(p.totals.charged)}</td><td className="num">{rwf(p.totals.received)}</td><td className="num">{pct(p.totals.collectionRate)}</td>
               <td className="num">{pct(p.totals.onTimeRate)}</td><td className="num">{pct(p.totals.verifiedShare)}</td>

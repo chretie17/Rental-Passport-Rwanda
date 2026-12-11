@@ -9,16 +9,16 @@ import { ROLE, ago, dt } from '@/lib/format';
 
 function RowMenu({ u, me, run, onTemp }) {
   const [open, setOpen] = useState(false);
-  const item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50';
-  if (u.id === me.id) return <span className="text-xs text-slate-400">You</span>;
+  const item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50';
+  if (u.id === me.id) return <span className="text-xs text-stone-400">You</span>;
   return (
     <div className="relative inline-block text-left">
-      <button onClick={() => setOpen(!open)} onBlur={() => setTimeout(() => setOpen(false), 150)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Actions"><MoreHorizontal className="size-4" /></button>
+      <button onClick={() => setOpen(!open)} onBlur={() => setTimeout(() => setOpen(false), 150)} className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100" aria-label="Actions"><MoreHorizontal className="size-4" /></button>
       {open && (
-        <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+        <div className="absolute right-0 z-20 mt-1 w-56 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-xl">
           {u.identity_status !== 'confirmed' && <button className={item} onMouseDown={() => run(`/admin/users/${u.id}/identity`, { status: 'confirmed' })}><ShieldCheck className="size-4 text-emerald-600" />Confirm identity</button>}
           {u.identity_status === 'pending' && <button className={item} onMouseDown={() => run(`/admin/users/${u.id}/identity`, { status: 'rejected' }, { title: `Reject ${u.full_name}'s identity?`, danger: true, confirmLabel: 'Reject' })}><ShieldX className="size-4 text-rose-600" />Reject identity</button>}
-          <button className={item} onMouseDown={async () => { const r = await run(`/admin/users/${u.id}/reset-password`, undefined, { title: `Reset password for ${u.full_name}?`, message: 'They will be signed out and must set a new password at next sign-in.', confirmLabel: 'Reset password' }); if (r?.tempPassword) onTemp(u.full_name, r.tempPassword); }}><KeyRound className="size-4 text-slate-500" />Reset password</button>
+          <button className={item} onMouseDown={async () => { const r = await run(`/admin/users/${u.id}/reset-password`, undefined, { title: `Reset password for ${u.full_name}?`, message: 'They will be signed out and must set a new password at next sign-in.', confirmLabel: 'Reset password' }); if (r?.tempPassword) onTemp(u.full_name, r.tempPassword); }}><KeyRound className="size-4 text-stone-500" />Reset password</button>
           <button className={`${item} ${u.active ? 'text-rose-600' : 'text-emerald-700'}`} onMouseDown={() => run(`/admin/users/${u.id}/active`, undefined, u.active ? { title: `Deactivate ${u.full_name}?`, message: 'They will be signed out immediately and cannot sign in until reactivated.', danger: true, confirmLabel: 'Deactivate' } : undefined)}><Power className="size-4" />{u.active ? 'Deactivate account' : 'Activate account'}</button>
         </div>
       )}
@@ -62,8 +62,8 @@ function UsersPage() {
         actions={<Button icon={UserPlus} onClick={() => setCreating(true)}>Create account</Button>} />
       <Tabs value={tab} onChange={setTab} tabs={[['all', 'All', data.users.length], ['pending', 'Pending identity', count((u) => u.identity_status === 'pending')], ['staff', 'Staff', count((u) => ['admin', 'reviewer'].includes(u.role))], ['inactive', 'Deactivated', count((u) => !u.active)]]} />
       <Card flush>
-        <div className="flex flex-wrap gap-3 border-b border-slate-100 p-4">
-          <div className="relative min-w-60 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" /><input className="input pl-9" placeholder="Search name, email, phone or institution" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="flex flex-wrap gap-3 border-b border-stone-100 p-4">
+          <div className="relative min-w-60 flex-1"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -transtone-y-1/2 text-stone-400" /><input className="input pl-9" placeholder="Search name, email, phone or institution" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <select className="input w-auto" value={role} onChange={(e) => setRole(e.target.value)}><option value="">All roles</option>{data.roles.map((r) => <option key={r} value={r}>{ROLE[r]}</option>)}</select>
         </div>
         {users.length ? (
@@ -71,16 +71,16 @@ function UsersPage() {
             <thead><tr><th>User</th><th>Role</th><th>National ID</th><th>Identity</th><th>Last sign-in</th><th>Status</th><th /></tr></thead>
             <tbody>{users.map((u) => (
               <tr key={u.id} className={u.active ? '' : 'opacity-60'}>
-                <td><div className="flex items-center gap-3"><Avatar name={u.full_name} /><div className="min-w-0"><p className="font-medium">{u.full_name}</p><p className="text-xs text-slate-500">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>{u.institution && <p className="text-xs text-slate-500">{u.institution}</p>}</div></div></td>
+                <td><div className="flex items-center gap-3"><Avatar name={u.full_name} /><div className="min-w-0"><p className="font-medium">{u.full_name}</p><p className="text-xs text-stone-500">{u.email}{u.phone ? ` · ${u.phone}` : ''}</p>{u.institution && <p className="text-xs text-stone-500">{u.institution}</p>}</div></div></td>
                 <td>{u.id === me.id ? ROLE[u.role] : (
-                  <select className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs" value={u.role}
+                  <select className="rounded-md border border-stone-200 bg-white px-2 py-1 text-xs" value={u.role}
                     onChange={(e) => run(`/admin/users/${u.id}/role`, { role: e.target.value }, { title: `Change ${u.full_name}'s role to ${ROLE[e.target.value]}?`, message: 'They will be signed out so the new permissions apply.', confirmLabel: 'Change role' })}>
                     {data.roles.map((r) => <option key={r} value={r}>{ROLE[r]}</option>)}
                   </select>
                 )}</td>
                 <td className="font-mono text-xs">{u.national_id_masked || '—'}</td>
                 <td><Badge tone={u.identity_status === 'confirmed' ? 'good' : u.identity_status === 'rejected' ? 'bad' : 'warn'} dot>{u.identity_status}</Badge></td>
-                <td className="text-xs text-slate-500">{u.last_login_at ? ago(u.last_login_at) : 'Never'}<br /><span className="text-slate-400">joined {dt(u.created_at)}</span></td>
+                <td className="text-xs text-stone-500">{u.last_login_at ? ago(u.last_login_at) : 'Never'}<br /><span className="text-stone-400">joined {dt(u.created_at)}</span></td>
                 <td>{u.active ? <Badge tone="good">Active</Badge> : <Badge>Deactivated</Badge>}{u.must_change_password && <Badge tone="blue" className="ml-1">Temp password</Badge>}</td>
                 <td className="text-right"><RowMenu u={u} me={me} run={run} onTemp={(name, pw) => setTemp({ name, pw })} /></td>
               </tr>
@@ -110,7 +110,7 @@ function UsersPage() {
       <Modal open={!!temp} onClose={() => setTemp(null)} title="One-time password" description={temp ? `Share this securely with ${temp.name}. It is shown only once; they must change it at first sign-in.` : ''}>
         {temp && (
           <div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-lg">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 font-mono text-lg">
               {temp.pw}
               <Button size="sm" variant="secondary" icon={Copy} onClick={() => { navigator.clipboard?.writeText(temp.pw); toast('success', 'Copied to clipboard.'); }}>Copy</Button>
             </div>

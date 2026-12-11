@@ -54,17 +54,17 @@ export default function TenancyPage() {
             <tbody>{[...perf.charges].reverse().map((c) => (
               <tr key={c.id}>
                 <td className="font-medium whitespace-nowrap">{monthLabel(c.period, true)}</td>
-                <td className="text-xs whitespace-nowrap text-slate-600">{dt(c.deadline)}
+                <td className="text-xs whitespace-nowrap text-stone-600">{dt(c.deadline)}
                   {c.arrangement_due_date && <p className="text-brand-700">Arranged: {c.arrangement_note}</p>}
                   {can.arrange && ['open', 'late', 'partial', 'unpaid'].includes(c.status) && <button className="mt-1 block text-brand-600 hover:underline" onClick={() => setModal({ arrange: c })}>Set arrangement</button>}
                 </td>
                 <td className="num">{rwf(c.amount_due)}</td>
                 <td>
-                  {!c.payments.length && <span className="text-xs text-slate-400">No payments</span>}
+                  {!c.payments.length && <span className="text-xs text-stone-400">No payments</span>}
                   <ul className="space-y-1.5">{c.payments.map((p) => (
                     <li key={p.id} className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-medium tabular-nums">{rwf(p.amount)}</span>
-                      <span className="text-slate-500">{dt(p.paid_date)} · {METHOD[p.method]}{p.reference ? ` · ${p.reference}` : ''}</span>
+                      <span className="text-stone-500">{dt(p.paid_date)} · {METHOD[p.method]}{p.reference ? ` · ${p.reference}` : ''}</span>
                       <LevelBadge level={p.level} />
                       {p.canConfirm && <button className="rounded-md bg-brand-600 px-2 py-0.5 font-semibold text-white hover:bg-brand-700"
                         onClick={async () => { if (await action(() => api(`/payments/${p.id}/confirm`, { method: 'POST' }), { confirm: { title: `Confirm payment of ${rwf(p.amount)}?`, message: `Paid on ${dt(p.paid_date)} for ${monthLabel(c.period, true)}.`, confirmLabel: 'Confirm payment' } })) reload(); }}>Confirm</button>}
@@ -82,25 +82,25 @@ export default function TenancyPage() {
             {data.evidence.length ? (
               <ul className="space-y-3">{data.evidence.map((e) => (
                 <li key={e.id} className="flex items-start gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500"><FileText className="size-4" /></span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-500"><FileText className="size-4" /></span>
                   <div className="min-w-0 flex-1">
                     <a href={`/api/evidence/${e.id}/file`} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium text-brand-700 hover:underline">{e.original_name}</a>
-                    <p className="text-xs text-slate-500">{e.entity_type} #{e.entity_id} · {e.uploader} · {dt(e.created_at)}</p>
+                    <p className="text-xs text-stone-500">{e.entity_type} #{e.entity_id} · {e.uploader} · {dt(e.created_at)}</p>
                   </div>
                   <Badge tone={e.status === 'accepted' ? 'good' : e.status === 'rejected' ? 'bad' : 'warn'}>{e.status}</Badge>
                 </li>
               ))}</ul>
-            ) : <p className="text-sm text-slate-500">No evidence uploaded yet.</p>}
+            ) : <p className="text-sm text-stone-500">No evidence uploaded yet.</p>}
           </Card>
           <Card title="Disputes">
             {data.disputes.length ? (
               <ul className="space-y-3">{data.disputes.map((d) => (
-                <li key={d.id}><Link href={`/disputes/${d.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 hover:border-brand-200">
-                  <span className="text-sm"><span className="font-medium">#{d.id}</span> on {d.entity_type} #{d.entity_id}<span className="block text-xs text-slate-500">by {d.raised_by_name}</span></span>
+                <li key={d.id}><Link href={`/disputes/${d.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 p-3 hover:border-brand-200">
+                  <span className="text-sm"><span className="font-medium">#{d.id}</span> on {d.entity_type} #{d.entity_id}<span className="block text-xs text-stone-500">by {d.raised_by_name}</span></span>
                   <Badge tone={d.status === 'open' ? 'violet' : d.status === 'upheld' ? 'good' : 'neutral'}>{d.status}</Badge>
                 </Link></li>
               ))}</ul>
-            ) : <p className="text-sm text-slate-500">No disputes.</p>}
+            ) : <p className="text-sm text-stone-500">No disputes.</p>}
           </Card>
           <Card title="Version history" description="Append-only and hash-chained."><VersionHistory versions={data.versions} /></Card>
         </div>
@@ -151,7 +151,7 @@ export default function TenancyPage() {
               {payments.filter((p) => p.canDispute).map((p) => <option key={p.id} value={`payment:${p.id}`}>Payment {rwf(p.amount)} on {dt(p.paid_date)} ({monthLabel(p.period, true)})</option>)}
             </select></Field>
             <Field label="What is wrong"><textarea name="reason" required minLength={10} maxLength={1000} rows={3} className="input" /></Field>
-            <p className="text-sm font-medium text-slate-700">Proposed correction <span className="font-normal text-slate-400">(optional)</span></p>
+            <p className="text-sm font-medium text-stone-700">Proposed correction <span className="font-normal text-stone-400">(optional)</span></p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Correct payment amount"><input type="number" name="amount" min="1" className="input" /></Field>
               <Field label="Correct payment date"><input type="date" name="paid_date" className="input" /></Field>
@@ -161,7 +161,7 @@ export default function TenancyPage() {
                 <Field label="Correct end"><input type="date" name="end_date" className="input" /></Field>
               </div>
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="void" value="yes" className="size-4 rounded border-slate-300" />This payment never happened</label>
+            <label className="flex items-center gap-2 text-sm text-stone-700"><input type="checkbox" name="void" value="yes" className="size-4 rounded border-stone-300" />This payment never happened</label>
           </div>
         </Form>
       </Modal>

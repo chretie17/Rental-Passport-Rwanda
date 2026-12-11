@@ -31,23 +31,23 @@ export default function DisputePage() {
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
           <Card title="The claim">
-            <p className="text-sm whitespace-pre-line text-slate-700">{d.reason}</p>
+            <p className="text-sm whitespace-pre-line text-stone-700">{d.reason}</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 p-4">
-                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Current record</p>
-                {r ? <dl className="mt-2 space-y-1 text-sm">{Object.entries(current).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-slate-500">{LABEL[k]}</dt><dd className="font-medium">{v ? fmt(k, v) : '—'}</dd></div>)}</dl>
-                  : <p className="mt-2 text-sm text-slate-500">This record was removed.</p>}
+              <div className="rounded-xl border border-stone-200 p-4">
+                <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">Current record</p>
+                {r ? <dl className="mt-2 space-y-1 text-sm">{Object.entries(current).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-stone-500">{LABEL[k]}</dt><dd className="font-medium">{v ? fmt(k, v) : '—'}</dd></div>)}</dl>
+                  : <p className="mt-2 text-sm text-stone-500">This record was removed.</p>}
               </div>
               <div className="rounded-xl border border-violet-200 bg-violet-50/50 p-4">
                 <p className="text-xs font-semibold tracking-wide text-violet-700 uppercase">Proposed correction</p>
-                {Object.keys(proposed).length ? <dl className="mt-2 space-y-1 text-sm">{Object.entries(proposed).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-slate-500">{LABEL[k]}</dt><dd className="font-medium">{fmt(k, v)}</dd></div>)}</dl>
-                  : <p className="mt-2 text-sm text-slate-500">No specific values proposed.</p>}
+                {Object.keys(proposed).length ? <dl className="mt-2 space-y-1 text-sm">{Object.entries(proposed).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-stone-500">{LABEL[k]}</dt><dd className="font-medium">{fmt(k, v)}</dd></div>)}</dl>
+                  : <p className="mt-2 text-sm text-stone-500">No specific values proposed.</p>}
               </div>
             </div>
             {d.status !== 'open' && (
-              <div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm">
+              <div className="mt-5 rounded-xl bg-stone-50 p-4 text-sm">
                 <p className="font-semibold">Decision by {d.reviewer_name} on {dt(d.resolved_at)}</p>
-                <p className="mt-1 text-slate-700">{d.outcome}</p>
+                <p className="mt-1 text-stone-700">{d.outcome}</p>
               </div>
             )}
           </Card>
@@ -57,9 +57,9 @@ export default function DisputePage() {
               <Form reset={false} submitLabel="Record decision" submitIcon={Gavel} onSubmit={async (v) => { const res = await api(`/disputes/${d.id}/resolve`, { method: 'POST', body: v }); await reload(); return res; }}>
                 <div className="mb-4 grid grid-cols-2 gap-3">
                   {[['upheld', 'Uphold', Check, 'Apply a correction'], ['rejected', 'Reject', X, 'Keep the record as it is']].map(([val, l, Icon, sub]) => (
-                    <label key={val} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${decision === val ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/20' : 'border-slate-200 hover:border-slate-300'}`}>
+                    <label key={val} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${decision === val ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-500/20' : 'border-stone-200 hover:border-stone-300'}`}>
                       <input type="radio" name="decision" value={val} checked={decision === val} onChange={() => setDecision(val)} className="sr-only" />
-                      <Icon className="size-5 text-brand-700" /><span><span className="block font-semibold">{l}</span><span className="text-xs text-slate-500">{sub}</span></span>
+                      <Icon className="size-5 text-brand-700" /><span><span className="block font-semibold">{l}</span><span className="text-xs text-stone-500">{sub}</span></span>
                     </label>
                   ))}
                 </div>
@@ -86,8 +86,8 @@ export default function DisputePage() {
           {evidence.length ? (
             <ul className="space-y-3">{evidence.map((e) => (
               <li key={e.id} className="flex items-center gap-3">
-                <span className="grid size-9 place-items-center rounded-lg bg-slate-100 text-slate-500"><FileText className="size-4" /></span>
-                <div className="min-w-0 flex-1"><a href={`/api/evidence/${e.id}/file`} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-brand-700">{e.original_name}</a><p className="truncate text-xs text-slate-500">{e.description || dt(e.created_at)}</p></div>
+                <span className="grid size-9 place-items-center rounded-lg bg-stone-100 text-stone-500"><FileText className="size-4" /></span>
+                <div className="min-w-0 flex-1"><a href={`/api/evidence/${e.id}/file`} target="_blank" rel="noreferrer" className="block truncate text-sm font-medium hover:text-brand-700">{e.original_name}</a><p className="truncate text-xs text-stone-500">{e.description || dt(e.created_at)}</p></div>
                 <Badge tone={e.status === 'accepted' ? 'good' : e.status === 'rejected' ? 'bad' : 'warn'}>{e.status}</Badge>
               </li>
             ))}</ul>

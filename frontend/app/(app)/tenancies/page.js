@@ -27,15 +27,15 @@ export default function Tenancies() {
         actions={user.role === 'tenant' && <Button href="/tenancies/claim" icon={Plus}>Add a tenancy</Button>} />
       <Tabs value={tab} onChange={setTab} tabs={[['all', 'All', data.tenancies.length], ['current', 'Current', n((t) => !t.end_date || t.end_date >= today)], ['past', 'Past', n((t) => t.end_date && t.end_date < today)], ['unverified', 'Unverified', n((t) => !t.confirmed_by && !t.evidence_verified)], ['disputed', 'Disputed', n((t) => t.disputed)]]} />
       <Card flush>
-        <div className="border-b border-slate-100 p-4"><div className="relative max-w-md"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" /><input className="input pl-9" placeholder="Search property, unit or tenant" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
+        <div className="border-b border-stone-100 p-4"><div className="relative max-w-md"><Search className="pointer-events-none absolute top-1/2 left-3 size-4 -transtone-y-1/2 text-stone-400" /><input className="input pl-9" placeholder="Search property, unit or tenant" value={q} onChange={(e) => setQ(e.target.value)} /></div></div>
         {rows.length ? (
           <Table>
             <thead><tr><th>Property</th><th>Tenant</th><th>Period</th><th className="num">Rent</th><th>Verification</th><th /></tr></thead>
             <tbody>{rows.map((t) => (
               <tr key={t.id}>
-                <td><p className="font-medium">{t.property_name} · {t.unit_label}</p><p className="text-xs text-slate-500">{t.district}</p></td>
+                <td><p className="font-medium">{t.property_name} · {t.unit_label}</p><p className="text-xs text-stone-500">{t.district}</p></td>
                 <td>{t.tenant_name}</td>
-                <td className="text-slate-600">{dt(t.start_date)} – {t.end_date ? dt(t.end_date) : 'present'}</td>
+                <td className="text-stone-600">{dt(t.start_date)} – {t.end_date ? dt(t.end_date) : 'present'}</td>
                 <td className="num">{rwf(t.agreed_rent)}</td>
                 <td><LevelBadge level={levelOf(t, t.disputed)} /></td>
                 <td className="text-right"><Button size="sm" variant="secondary" href={`/tenancies/${t.id}`}>Open</Button></td>

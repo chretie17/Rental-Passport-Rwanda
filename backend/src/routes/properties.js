@@ -64,7 +64,13 @@ module.exports = ({ db }) => {
          EXISTS (SELECT 1 FROM disputes d WHERE d.entity_type='tenancy' AND d.entity_id=t.id AND d.status='open') AS disputed
        FROM tenancies t JOIN units u ON u.id=t.unit_id JOIN users tu ON tu.id=t.tenant_id
        WHERE u.property_id=$1 ORDER BY t.start_date DESC`, [property.id]);
-    res.json({ property, units, managers, tenancies, isOwner: property.owner_id === req.user.id });
+    const interests = await db.many(
+      `SELECT li.id, li.message, li.created_at, li.consent_id, u.label AS unit_label, tu.id AS tenant_id, tu.full_name AS tenant_name,
+         (c.revoked_at IS NULL AND c.expires_at > now()) AS passport_shared
+       FROM listing_interests li JOIN units u ON u.id=li.unit_id JOIN users tu ON tu.id=li.tenant_id
+       LEFT JOIN consents c ON c.id=li.consent_id
+       WHERE u.property_id=$1 ORDER BY li.id DESC LIMIT 50`, [property.id]);
+    res.json({ property, units, managers, tenancies, interests, isOwner: property.owner_id === req.user.id });
   });
 
   r.post('/properties/:id/units', landlordRoles, requireConfirmed, async (req, res) => {

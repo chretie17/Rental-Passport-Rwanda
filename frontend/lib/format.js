@@ -17,12 +17,20 @@ export const monthLabel = (p, long) => {
 };
 export const ago = (d) => {
   const s = (Date.now() - new Date(d).getTime()) / 1000;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'} ago`;
   if (s < 60) return 'just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)} d ago`;
+  if (s < 3600) return plural(Math.floor(s / 60), 'minute');
+  if (s < 86400) return plural(Math.floor(s / 3600), 'hour');
+  if (s < 86400 * 2) return 'yesterday';
+  if (s < 86400 * 30) return plural(Math.floor(s / 86400), 'day');
   return dt(d);
 };
+// "Good morning", "Good afternoon" or "Good evening", by the visitor's clock.
+export const greeting = (date = new Date()) => {
+  const h = date.getHours();
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+};
+export const firstName = (name = '') => name.split(/\s+/)[0] || name;
 export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 export const ROLE = {

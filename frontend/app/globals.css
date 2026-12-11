@@ -3,26 +3,33 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
-  /* Brand: royal indigo with a warm amber accent */
-  --color-brand-50: #eef1ff;
-  --color-brand-100: #e0e5ff;
-  --color-brand-200: #c6cdff;
-  --color-brand-300: #a3a9fd;
-  --color-brand-400: #8181f8;
-  --color-brand-500: #6a5df1;
-  --color-brand-600: #5a43e5;
-  --color-brand-700: #4b35c9;
-  --color-brand-800: #3e2da3;
-  --color-brand-900: #352b80;
-  --color-brand-950: #14113a;
-  --color-gold-300: #fcd581;
-  --color-gold-400: #f9bf47;
-  --color-gold-500: #f0a419;
-  /* Ink: the dark sidebar and hero surfaces */
-  --color-ink-800: #1a1745;
-  --color-ink-900: #110f30;
-  --color-ink-950: #0a0920;
+  /* Brand: terracotta clay, after the red earth of Rwandan imigongo art */
+  --color-brand-50: #fbf3ee;
+  --color-brand-100: #f6e2d6;
+  --color-brand-200: #edc3ac;
+  --color-brand-300: #e09d7c;
+  --color-brand-400: #d07650;
+  --color-brand-500: #bf5f36;
+  --color-brand-600: #a84c28;
+  --color-brand-700: #8b3e22;
+  --color-brand-800: #6f3320;
+  --color-brand-900: #5a2b1c;
+  --color-brand-950: #31150c;
+  /* Ochre accent */
+  --color-gold-300: #efcf88;
+  --color-gold-400: #e2ae48;
+  --color-gold-500: #c98f22;
+  /* Ink: warm near-black for text, buttons and dark sections */
+  --color-ink-700: #3a332c;
+  --color-ink-800: #2a2520;
+  --color-ink-900: #1f1b17;
+  --color-ink-950: #16130f;
+  /* Paper surfaces */
+  --color-paper: #f6f2ea;
+  --color-paper-2: #efe8dc;
+  --color-line: #e5ddcf;
 
   /* Chart palette (validated categorical slots 1-2) */
   --color-series-1: #257de0;
@@ -31,25 +38,26 @@
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; }
-  body { @apply bg-[#f5f6fb] text-slate-900; }
+  body { @apply bg-paper text-ink-900; }
+  h1, h2, h3, .font-display { font-family: var(--font-serif); font-optical-sizing: auto; letter-spacing: -0.01em; }
   ::selection { @apply bg-brand-200 text-brand-900; }
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs
-      placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none
-      disabled:bg-slate-100 disabled:text-slate-500;
+    @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-xs
+      placeholder:text-stone-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/12 focus:outline-none
+      disabled:bg-stone-100 disabled:text-stone-500;
   }
-  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
-  .hint { @apply mt-1 text-xs text-slate-500; }
-  .card { @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(20,17,58,0.08)]; }
-  .bg-brand-gradient { background-image: linear-gradient(135deg, var(--color-brand-600), #7c3aed); }
-  .text-brand-gradient { background-image: linear-gradient(120deg, var(--color-brand-300), var(--color-gold-300)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .label { @apply mb-1.5 block text-sm font-medium text-stone-700; }
+  .hint { @apply mt-1 text-xs text-stone-500; }
+  .card { @apply rounded-xl border border-line bg-white shadow-[0_1px_0_rgba(31,27,23,0.04)]; }
+  .text-accent-serif { font-family: var(--font-serif); font-style: italic; color: var(--color-brand-600); }
+  .bg-paper-grain { background-color: var(--color-paper); background-image: radial-gradient(rgba(31,27,23,0.035) 1px, transparent 1px); background-size: 6px 6px; }
   .table-base { @apply w-full text-left text-sm; }
-  .table-base thead th { @apply bg-slate-50/70 px-4 py-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase; }
-  .table-base tbody td { @apply border-t border-slate-100 px-4 py-3 align-middle; }
-  .table-base tbody tr { @apply transition-colors hover:bg-slate-50/60; }
+  .table-base thead th { @apply bg-stone-50/70 px-4 py-2.5 text-xs font-semibold tracking-wide text-stone-500 uppercase; }
+  .table-base tbody td { @apply border-t border-stone-100 px-4 py-3 align-middle; }
+  .table-base tbody tr { @apply transition-colors hover:bg-stone-50/60; }
   .num { @apply text-right whitespace-nowrap tabular-nums; }
 }
 

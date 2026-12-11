@@ -148,6 +148,18 @@ module.exports = ({ db, config }) => {
     res.json({ entries, actions });
   });
 
+  r.get('/admin/messages', admin, async (req, res) => {
+    const messages = await db.many('SELECT id, name, email, topic, message, handled_at, created_at FROM contact_messages ORDER BY (handled_at IS NULL) DESC, id DESC LIMIT 300');
+    res.json({ messages });
+  });
+
+  r.post('/admin/messages/:id/handled', admin, async (req, res) => {
+    const m = await db.one('UPDATE contact_messages SET handled_at=now() WHERE id=$1 AND handled_at IS NULL RETURNING id', [int(req.params.id)]);
+    if (!m) throw new HttpError(404, 'Message not found or already handled.');
+    await audit(db, req, 'contact_handled', { entityType: 'contact_message', entityId: m.id });
+    res.json({ ok: true, message: 'Marked as handled.' });
+  });
+
   r.get('/admin/integrity', requireRole('admin', 'reviewer'), async (req, res) => {
     const result = await verifyChain(db);
     const recent = await db.many(

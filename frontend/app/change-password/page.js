@@ -36,7 +36,7 @@ export default function ChangePassword() {
         <label className="block"><span className="label">New password</span><input className="input" type="password" name="new_password" required minLength={8} autoComplete="new-password" /></label>
         <label className="block"><span className="label">Confirm new password</span><input className="input" type="password" name="confirm" required minLength={8} autoComplete="new-password" /></label>
         <Button type="submit" size="lg" className="w-full" loading={busy} icon={KeyRound}>Save password</Button>
-        <button type="button" onClick={logout} className="w-full text-center text-sm text-slate-500 hover:text-slate-700">Sign out</button>
+        <button type="button" onClick={logout} className="w-full text-center text-sm text-stone-500 hover:text-stone-700">Sign out</button>
       </form>
     </AuthLayout>
   );

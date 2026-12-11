@@ -8,8 +8,8 @@ import { useAuth, useToast } from '@/components/Providers';
 import { Button } from '@/components/ui';
 
 const DEMO = [
-  ['admin', 'Administrator'], ['owner', 'Property owner'], ['alice', 'Tenant'], ['eric', 'Tenant (dispute)'],
-  ['manager', 'Manager'], ['lender', 'Microfinance'], ['reviewer', 'Reviewer'], ['owner2', 'Owner (applicant view)'],
+  ['alice', 'Alice · tenant'], ['eric', 'Eric · tenant with a dispute'], ['owner', 'Jean Bosco · landlord'], ['owner2', 'Claudine · landlord'],
+  ['manager', 'Patrick · property manager'], ['lender', 'Olivier · microfinance'], ['reviewer', 'Diane · reviewer'], ['admin', 'Administrator'],
 ];
 
 function LoginForm() {
@@ -36,29 +36,29 @@ function LoginForm() {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to your Rental Passport account.">
+    <AuthLayout title="Welcome back" subtitle="Sign in to pick up where you left off.">
       <form onSubmit={submit} className="space-y-5">
         <label className="block"><span className="label">Email address</span>
           <input className="input" type="email" name="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
         <label className="block"><span className="label">Password</span>
           <span className="relative block">
             <input className="input pr-10" name="password" type={show ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600" aria-label={show ? 'Hide password' : 'Show password'}>
+            <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-0 px-3 text-stone-400 hover:text-stone-600" aria-label={show ? 'Hide password' : 'Show password'}>
               {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </span>
         </label>
         <Button type="submit" className="w-full" size="lg" loading={busy} icon={LogIn}>Sign in</Button>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500">New to Rental Passport? <Link href="/register" className="font-semibold text-brand-600 hover:text-brand-700">Create an account</Link></p>
+      <p className="mt-6 text-center text-sm text-stone-500">New to Rental Passport? <Link href="/register" className="font-semibold text-brand-600 hover:text-brand-700">Create an account</Link></p>
 
-      <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Demo accounts · password <code className="rounded bg-white px-1 py-0.5 text-slate-700 normal-case">Passw0rd!</code></p>
+      <div className="mt-10 border-t border-line pt-6">
+        <p className="text-sm text-stone-600">Just looking around? Pick someone to sign in as. Every demo account uses the password <code className="rounded bg-paper-2 px-1.5 py-0.5 font-mono text-[13px] text-ink-900">Passw0rd!</code></p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {DEMO.map(([k, label]) => (
             <button key={k} type="button" onClick={() => { setEmail(`${k}@demo.rw`); setPassword('Passw0rd!'); }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs transition hover:border-brand-300 hover:bg-brand-50">
-              <span className="block font-semibold text-slate-800">{label}</span><span className="text-slate-500">{k}@demo.rw</span>
+              className="rounded-lg border border-line bg-white px-3 py-2.5 text-left text-xs transition hover:border-brand-300 hover:bg-brand-50/50">
+              <span className="block font-medium text-ink-900">{label}</span><span className="text-stone-500">{k}@demo.rw</span>
             </button>
           ))}
         </div>

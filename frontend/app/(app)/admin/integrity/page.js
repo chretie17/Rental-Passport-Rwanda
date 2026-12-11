@@ -17,7 +17,7 @@ export default function Integrity() {
         <div>
           <p className={`text-lg font-semibold ${result.ok ? 'text-emerald-900' : 'text-rose-900'}`}>{result.ok ? 'Ledger intact' : 'Tampering detected'}</p>
           <p className={`text-sm ${result.ok ? 'text-emerald-800' : 'text-rose-800'}`}>{result.ok ? `All ${result.checked.toLocaleString('en-US')} record versions match their hash chain.` : `The chain breaks at ledger entry #${result.brokenAt}. Records from that point cannot be trusted until investigated.`}</p>
-          <p className="mt-2 text-xs text-slate-500">Updates and deletes on the ledger are also blocked by a database trigger.</p>
+          <p className="mt-2 text-xs text-stone-500">Updates and deletes on the ledger are also blocked by a database trigger.</p>
         </div>
       </div>
       <Card className="mt-6" title="Latest ledger entries" flush>
@@ -30,8 +30,8 @@ export default function Integrity() {
               <td><Badge tone="brand">v{v.version}</Badge></td>
               <td>{v.reason}{v.dispute_id && <Badge tone="violet" className="ml-1">dispute #{v.dispute_id}</Badge>}</td>
               <td>{v.actor_name || '—'}</td>
-              <td className="text-xs text-slate-500">{dt(v.created_iso)}</td>
-              <td className="font-mono text-[11px] text-slate-500"><span className="flex items-center gap-1"><Link2 className="size-3" />{v.prev_hash.slice(0, 10)}… → {v.hash.slice(0, 10)}…</span></td>
+              <td className="text-xs text-stone-500">{dt(v.created_iso)}</td>
+              <td className="font-mono text-[11px] text-stone-500"><span className="flex items-center gap-1"><Link2 className="size-3" />{v.prev_hash.slice(0, 10)}… → {v.hash.slice(0, 10)}…</span></td>
             </tr>
           ))}</tbody>
         </Table>
