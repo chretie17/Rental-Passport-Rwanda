@@ -1,5 +1,3 @@
-const fs = require('fs');
-const path = require('path');
 const { Pool, types } = require('pg');
 
 // Return DATE columns as 'YYYY-MM-DD' strings (no timezone shifts) and BIGINT as numbers.
@@ -23,7 +21,8 @@ function connectionOptions(connectionString) {
   const mode = url.searchParams.get('sslmode');
   url.searchParams.delete('sslmode'); // TLS is configured below, not by the URL
   url.searchParams.delete('pgbouncer');
-  url.searchParams.delete('supa'); // added by the Supabase integration; not a Postgres option
+  url.searchParams.delete('supa');
+  url.searchParams.delete('channel_binding'); // in Neon's snippets; TLS is set below // added by the Supabase integration; not a Postgres option
   let ssl = false;
   if (process.env.DATABASE_SSL_CA) ssl = { ca: process.env.DATABASE_SSL_CA.replace(/\\n/g, '\n') };
   else if (process.env.DATABASE_SSL === 'no-verify' || /supabase\.(co|com)$/.test(url.hostname)) ssl = { rejectUnauthorized: false };
@@ -55,7 +54,7 @@ function createDb(connectionString) {
   };
 
   db.migrate = async () => {
-    const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+    const sql = require('./schema');
     // Serialize concurrent migrations (e.g. parallel test files).
     await db.tx(async (t) => {
       await t.query('SELECT pg_advisory_xact_lock(424242)');

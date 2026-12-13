@@ -110,17 +110,17 @@ They cover public listings (no personal data, only vacant units, owner-only list
 
 It is one Vercel project, and the only setting is the database.
 
-1. In Vercel: **Add New → Project**, import this repository, keep the defaults
-   (framework *Next.js*, root directory `./`), and click **Deploy**.
-   The first build stops with *"No database connected"*: that is expected.
-2. In the project, open **Storage → Create Database → Neon** (free plan) and connect it.
-   This sets `DATABASE_URL` for you. (Supabase from the same menu works too, or set
-   `DATABASE_URL` yourself under Settings → Environment Variables.)
-3. **Deployments → ⋯ → Redeploy.**
+1. Create a free database at [neon.tech](https://neon.tech) and copy its connection string
+   (it starts with `postgresql://`). Or, after step 2, use **Storage → Neon** in Vercel, which sets it for you.
+2. In Vercel: **Add New → Project**, import this repository and keep the defaults
+   (framework *Next.js*, root directory `./`).
+3. Under **Environment Variables** add `DATABASE_URL` = the connection string, with no quotes
+   and no `psql` in front, then **Deploy**.
+4. Open the site and sign in with `admin@demo.rw` / `Passw0rd!`.
 
-Every build runs `npm run vercel-build`: it creates or updates the tables, and loads the demo
-accounts (password `Passw0rd!`) only when the database has no users yet. It never wipes data.
-Set `SEED_DEMO=false` to start with an empty system instead.
+The tables and the demo accounts are created automatically: before the build when the database
+is reachable, otherwise on the first request. Demo data is loaded only into an empty database;
+nothing is ever wiped. Set `SEED_DEMO=false` to start with an empty system instead.
 
 Optional settings: `DATA_KEY` (64 hex characters) to use your own key for encrypting national
 IDs; `DATABASE_SSL_CA` to verify a Supabase TLS certificate.

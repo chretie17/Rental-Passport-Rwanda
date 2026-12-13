@@ -1,4 +1,5 @@
--- Rental Passport Rwanda: PostgreSQL schema (idempotent)
+// The database schema. Safe to run again: every statement is idempotent.
+module.exports = String.raw`-- Rental Passport Rwanda: PostgreSQL schema (idempotent)
 
 CREATE TABLE IF NOT EXISTS users (
   id              SERIAL PRIMARY KEY,
@@ -224,3 +225,4 @@ CREATE TRIGGER record_versions_append_only BEFORE UPDATE OR DELETE ON record_ver
 DROP TRIGGER IF EXISTS audit_log_append_only ON audit_log;
 CREATE TRIGGER audit_log_append_only BEFORE UPDATE OR DELETE ON audit_log
   FOR EACH ROW EXECUTE FUNCTION forbid_change();
+`;

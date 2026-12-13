@@ -2,10 +2,17 @@ const crypto = require('crypto');
 
 // Settings come from environment variables. Only the database is needed;
 // everything else has a sensible default for this prototype.
+// Tolerates values pasted with extras, such as Neon's  psql 'postgresql://…'  snippet.
+function clean(value) {
+  if (!value) return null;
+  const v = value.trim().replace(/^psql\s+/, '').trim().replace(/^["']+|["']+$/g, '').trim();
+  return v || null;
+}
+
 function databaseUrl() {
   // DATABASE_URL: set by hand, or by Vercel's Neon integration.
   // POSTGRES_URL: set by Vercel's Supabase integration.
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || 'postgres://rp:rp@localhost:5432/rental_passport';
+  return clean(process.env.DATABASE_URL) || clean(process.env.POSTGRES_URL) || 'postgres://rp:rp@localhost:5432/rental_passport';
 }
 
 function loadConfig(overrides = {}) {
