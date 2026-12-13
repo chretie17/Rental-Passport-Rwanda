@@ -1,0 +1,6 @@
+# The site is the Next.js app in frontend/. The Express API in backend/ is
+# deployed separately; Next.js proxies /api/* to it via BACKEND_URL.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
