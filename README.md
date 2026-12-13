@@ -5,13 +5,16 @@ Final-year project prototype (Financial Technology), in collaboration with CONTE
 
 > All people, properties and payments in this prototype are **simulated**. Do not load real tenant or payment data.
 
-One repository, two applications:
+One **Next.js** app does everything: the pages (`app/`, `components/`) and the API
+(`app/api/…/route.js`, with the logic in `server/`), on top of **PostgreSQL**.
 
-| Folder | What it is | Port |
-|---|---|---|
-| `frontend/` | Next.js (React) web interface | 3000 |
-| `backend/` | Node.js + Express REST API | 4000 |
-| PostgreSQL | Database | 5432 |
+| Folder | What it holds |
+|---|---|
+| `app/` | Pages, and `app/api/` route handlers |
+| `components/`, `lib/` | Interface components and browser helpers |
+| `server/` | API logic: routes, access rules, ledger, performance, sessions, `schema.sql` |
+| `scripts/` | Database setup and demo data |
+| `test/` | API tests |
 
 The interface is a responsive dashboard app with a separate workspace for each role: tenants (rental passport, sharing and privacy), owners and managers (properties, tenancies, performance reports, lender preview), lenders (authorized summaries), reviewers (evidence queue, dispute decisions) and a full **admin portal** (users and identity checks, one-time passwords, consents, filterable and exportable audit log, ledger integrity). Passports, lender summaries and performance reports can be downloaded as PDF.
 
@@ -19,22 +22,20 @@ The interface is a responsive dashboard app with a separate workspace for each r
 
 The design uses warm paper tones, ink-black actions, terracotta and ochre accents and a decorative band taken from **imigongo**, the geometric relief art of eastern Rwanda, with Fraunces for headings.
 
-The browser only talks to Next.js. Next.js forwards every `/api/*` request to the backend, so the session cookie stays first-party and no CORS is needed.
-
 ## Modules
 
 | # | Module | Where |
 |---|---|---|
-| 1 | User and identity registration (roles, admin identity confirmation, encrypted national ID) | `backend/src/routes/auth.js`, `admin.js` |
+| 1 | User and identity registration (roles, admin identity confirmation, encrypted national ID) | `server/routes/auth.js`, `admin.js` |
 | 2 | Property and unit registry (owners, managers, portfolios) | `routes/properties.js` |
 | 3 | Tenancy records (tenant ⇄ unit, dates, agreed rent) | `routes/tenancies.js` |
 | 4 | Rent payment recording (monthly charges, instalments, arrangements) | `routes/tenancies.js` |
 | 5 | Record verification (two-party confirmation, evidence review) | `routes/tenancies.js`, `routes/evidence.js` |
 | 6 | Consent and authorized access (time-limited, revocable, logged) | `routes/consents.js` |
 | 7 | Dispute and correction (corrections as new versions) | `routes/disputes.js` |
-| 8 | Property performance dashboard (occupancy, charged vs received, on time) | `routes/reports.js`, `lib/performance.js` |
+| 8 | Property performance dashboard (occupancy, charged vs received, on time) | `routes/reports.js`, `server/lib/performance.js` |
 | 9 | Authorized lender summary (aggregate only, no tenant data) | `routes/consents.js` |
-| 10 | Security and audit (hash-chained ledger, append-only audit log, RBAC) | `lib/ledger.js`, `lib/audit.js`, `lib/access.js` |
+| 10 | Security and audit (hash-chained ledger, append-only audit log, RBAC) | `server/lib/ledger.js`, `server/lib/audit.js`, `server/lib/access.js` |
 
 ## Technical challenges demonstrated
 
@@ -46,9 +47,9 @@ The browser only talks to Next.js. Next.js forwards every `/api/*` request to th
 
 ## Getting started
 
-Requirements: **Node.js 20+** and **PostgreSQL 14+**.
+Requirements: **Node.js 22+** and **PostgreSQL 14+** (or a free Neon / Supabase database).
 
-1. Create the database (in `psql` as a superuser):
+1. Create a local database (in `psql` as a superuser):
 
    ```sql
    CREATE USER rp WITH PASSWORD 'rp' CREATEDB;
@@ -56,25 +57,27 @@ Requirements: **Node.js 20+** and **PostgreSQL 14+**.
    CREATE DATABASE rental_passport_test OWNER rp;
    ```
 
-   Using different credentials? Copy `.env.example` to `backend/.env` and set `DATABASE_URL`.
+   Using another database? Copy `.env.example` to `.env.local` and set `DATABASE_URL`.
 
-2. Install, create the tables and load the simulated data:
+2. Install, then create the tables and the demo accounts:
 
    ```bash
    npm install
    ```
 
    ```bash
-   npm run seed
+   npm run db:setup
    ```
 
-3. Start both apps:
+3. Start it:
 
    ```bash
    npm run dev
    ```
 
    Open http://localhost:3000.
+
+`npm run db:reset` erases everything and reloads the demo data.
 
 ### Demo accounts
 
@@ -95,7 +98,7 @@ Every account uses the password `Passw0rd!`.
 
 ## Tests
 
-The backend tests run against `rental_passport_test` (override with `TEST_DATABASE_URL`):
+The API tests run against `rental_passport_test` (override with `TEST_DATABASE_URL`):
 
 ```bash
 npm test
@@ -103,97 +106,26 @@ npm test
 
 They cover public listings (no personal data, only vacant units, owner-only listing), interest with passport sharing, market-statistics suppression, the contact inbox, payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
 
-## Deploying to Netlify (website, API and database on one site)
+## Deploying to Vercel
 
-`netlify.toml` builds the Next.js app from `frontend/` and runs the Express API as a
-Netlify Function (`backend/netlify/functions/api.mjs`) at `/api/*` on the same site, so
-sign-in cookies stay first-party and nothing else needs hosting.
+It is one Vercel project, and the only setting is the database.
 
-1. **Connect the repository** in Netlify (Add new project → Import from Git). The build
-   settings come from `netlify.toml`; leave them as they are.
-2. **Add a database**, either:
-   - **Netlify DB**: in the Netlify dashboard, add the Neon extension / Netlify DB to the
-     site (or run `npx netlify db init` in the repository). It sets `NETLIFY_DATABASE_URL`
-     for you, and the backend uses it automatically; or
-   - your own **Neon or Supabase** database: set `DATABASE_URL` to its connection string.
-3. **Set the secrets** (Site configuration → Environment variables), each 64 hex characters,
-   generated with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`:
-   - `SESSION_SECRET`
-   - `DATA_KEY` (encrypts national IDs; keep it safe, and never change it once there is data)
-4. **Deploy** (Deploys → Trigger deploy). Each build creates or updates the tables, and loads
-   the simulated demo accounts (password `Passw0rd!`) only when the database has no users yet;
-   set `SEED_DEMO=false` to skip the demo data. An existing database is never wiped.
+1. In Vercel: **Add New → Project**, import this repository, keep the defaults
+   (framework *Next.js*, root directory `./`), and click **Deploy**.
+   The first build stops with *"No database connected"*: that is expected.
+2. In the project, open **Storage → Create Database → Neon** (free plan) and connect it.
+   This sets `DATABASE_URL` for you. (Supabase from the same menu works too, or set
+   `DATABASE_URL` yourself under Settings → Environment Variables.)
+3. **Deployments → ⋯ → Redeploy.**
 
-If the API answers "The Rental Passport API is not configured yet", the message names the
-missing variable: add it and deploy again.
+Every build runs `npm run vercel-build`: it creates or updates the tables, and loads the demo
+accounts (password `Passw0rd!`) only when the database has no users yet. It never wipes data.
+Set `SEED_DEMO=false` to start with an empty system instead.
 
-## Deploying to Vercel with Neon or Supabase
+Optional settings: `DATA_KEY` (64 hex characters) to use your own key for encrypting national
+IDs; `DATABASE_SSL_CA` to verify a Supabase TLS certificate.
 
-The repository deploys as **two Vercel projects** from the same Git repository, plus one Postgres database on **Neon** or **Supabase** (both work; pick one).
-
-```
-Browser ──► frontend (Next.js, Vercel)  ──/api/*──►  backend (Express as a Vercel function)  ──►  Neon or Supabase Postgres
-```
-
-The browser only ever talks to the frontend domain, so the session cookie is first-party.
-
-### 1. Deploy the backend (and its database)
-
-1. In Vercel: **Add New → Project**, import this repository, set **Root Directory** to
-   `backend` (framework preset: *Other*). Name it, for example, `rental-passport-api`.
-2. Before the first deploy, open **Environment Variables** and add:
-
-   | Name | Value |
-   |---|---|
-   | `SESSION_SECRET` | 64 hex characters |
-   | `DATA_KEY` | 64 hex characters (encrypts national IDs: keep it, never change it once there is data) |
-   | `NODE_ENV` | `production` |
-
-   Generate each secret with:
-
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-
-3. Deploy. The first build stops with *"No database connected"*: that is expected.
-4. Connect a database: in the project, open **Storage → Create / Connect Database → Neon**
-   (free tier is enough), connect it to all environments. It sets `DATABASE_URL` itself.
-   (Supabase from the same menu also works: it sets `POSTGRES_URL`, which is used too.
-   Or set `DATABASE_URL` by hand to a Neon pooled or Supabase transaction-pooler string.)
-5. **Deployments → ⋯ → Redeploy.** Every build runs `npm run bootstrap`: it creates or
-   updates the tables and, only when the database has no users, loads the simulated demo
-   accounts (password `Passw0rd!`). Set `SEED_DEMO=false` to start empty. It never wipes data.
-6. Check `https://<backend>.vercel.app/api/auth/me`: it should return JSON.
-
-`backend/vercel.json` routes every request to `api/index.js` (the Express app).
-
-For Supabase, optionally set `DATABASE_SSL_CA` to its CA certificate (Project Settings →
-Database → SSL configuration) so the certificate is verified, not only encrypted.
-
-### 2. Deploy the frontend
-
-1. **Add New → Project** again, the same repository, **Root Directory** `frontend`
-   (framework preset: *Next.js*).
-2. Environment variable `BACKEND_URL` = the backend address from step 1, for example
-   `https://rental-passport-api.vercel.app`. The build stops with a clear message if it is missing.
-3. Deploy, open the frontend address and sign in with a demo account, e.g. `admin@demo.rw`.
-
-`BACKEND_URL` is read when the frontend is built: redeploy the frontend after changing it.
-
-### Running the database setup from your machine instead
-
-Put `DATABASE_URL`, `DATA_KEY` and `SESSION_SECRET` (the same values as on Vercel) in
-`backend/.env`, then run `npm run migrate`. `npm run seed` reloads the demo data and
-**erases existing data**.
-
-### Notes
-
-- Evidence files are stored in Postgres (`BYTEA`, max 4 MB each), so nothing is written to the function's disk.
-- Sessions live in the `session` table; login throttling is also database-backed, so it works across function instances.
-- The function uses a small connection pool (3), which suits Neon's and Supabase's pooled endpoints.
-- TLS is set up automatically: verified for Neon, encrypted for Supabase (verified when `DATABASE_SSL_CA` is set). Set `DATABASE_SSL=off` only for a database without TLS.
-
-## Running in production elsewhere
+## Running it elsewhere
 
 ```bash
 npm run build
@@ -203,7 +135,7 @@ npm run build
 npm start
 ```
 
-Serve over HTTPS behind a reverse proxy, set `NODE_ENV=production`, `DATA_KEY` and `SESSION_SECRET` for the backend, and `BACKEND_URL` for the frontend if the API is not on `localhost:4000`.
+Set `DATABASE_URL`, run `npm run db:setup` once, and serve over HTTPS.
 
 ## API overview
 

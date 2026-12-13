@@ -1,17 +1,31 @@
 {
   "name": "rental-passport-rwanda",
+  "version": "1.0.0",
   "private": true,
-  "description": "Rental Passport Rwanda: verified rental history and property performance assessment system",
+  "description": "Rental Passport Rwanda: verified rental history and property performance (Next.js + PostgreSQL)",
   "scripts": {
-    "postinstall": "npm install --prefix backend && npm install --prefix frontend",
-    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
-    "build": "npm run build --prefix frontend",
-    "start": "concurrently -n api,web \"npm start --prefix backend\" \"npm start --prefix frontend\"",
-    "migrate": "npm run migrate --prefix backend",
-    "seed": "npm run seed --prefix backend",
-    "test": "npm test --prefix backend"
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "vercel-build": "node --env-file-if-exists=.env.local scripts/setup-db.js && next build",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.js",
+    "db:reset": "node --env-file-if-exists=.env.local scripts/seed.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
   },
-  "devDependencies": {
-    "concurrently": "^10.1.0"
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "bcryptjs": "^3.0.3",
+    "geist": "^1.9.2",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "postcss": "^8.5.34",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
