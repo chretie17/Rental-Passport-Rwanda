@@ -1,13 +1,17 @@
-// Deploy-time setup (Netlify runs this during each build):
+// Deploy-time setup (Vercel and Netlify run this during each build):
 // brings the schema up to date, and loads the demo data only into an empty database.
 // It never wipes a database that already has users in it.
-const { loadConfig } = require('../src/config');
+const { loadConfig, databaseUrlFromEnv } = require('../src/config');
 const { createDb } = require('../src/db');
 const { seed, PASSWORD } = require('./seed');
 
 (async () => {
-  if (!process.env.DATABASE_URL && !process.env.NETLIFY_DATABASE_URL) {
-    console.warn('[bootstrap] No database configured (DATABASE_URL or Netlify DB): skipping migration. Sign-in will not work until one is added.');
+  if (!databaseUrlFromEnv()) {
+    if (process.env.VERCEL) {
+      throw new Error('No database connected. In this Vercel project, open Storage and connect a Neon (or Supabase) database, '
+        + 'or set DATABASE_URL under Settings > Environment Variables, then redeploy.');
+    }
+    console.warn('[bootstrap] No database configured (DATABASE_URL, POSTGRES_URL or Netlify DB): skipping migration. Sign-in will not work until one is added.');
     return;
   }
   const config = loadConfig();

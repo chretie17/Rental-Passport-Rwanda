@@ -23,6 +23,7 @@ function connectionOptions(connectionString) {
   const mode = url.searchParams.get('sslmode');
   url.searchParams.delete('sslmode'); // TLS is configured below, not by the URL
   url.searchParams.delete('pgbouncer');
+  url.searchParams.delete('supa'); // added by the Supabase integration; not a Postgres option
   let ssl = false;
   if (process.env.DATABASE_SSL_CA) ssl = { ca: process.env.DATABASE_SSL_CA.replace(/\\n/g, '\n') };
   else if (process.env.DATABASE_SSL === 'no-verify' || /supabase\.(co|com)$/.test(url.hostname)) ssl = { rejectUnauthorized: false };

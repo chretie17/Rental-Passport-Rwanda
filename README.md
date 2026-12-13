@@ -137,75 +137,54 @@ Browser ──► frontend (Next.js, Vercel)  ──/api/*──►  backend (Ex
 
 The browser only ever talks to the frontend domain, so the session cookie is first-party.
 
-### 1. Create the database
+### 1. Deploy the backend (and its database)
 
-**Option A: Neon**
+1. In Vercel: **Add New → Project**, import this repository, set **Root Directory** to
+   `backend` (framework preset: *Other*). Name it, for example, `rental-passport-api`.
+2. Before the first deploy, open **Environment Variables** and add:
 
-1. Create a project at [neon.tech](https://neon.tech) (pick the region closest to your Vercel region).
-2. Copy the **pooled** connection string (the host contains `-pooler`). It ends in `?sslmode=require`.
+   | Name | Value |
+   |---|---|
+   | `SESSION_SECRET` | 64 hex characters |
+   | `DATA_KEY` | 64 hex characters (encrypts national IDs: keep it, never change it once there is data) |
+   | `NODE_ENV` | `production` |
 
-**Option B: Supabase**
+   Generate each secret with:
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Click **Connect** and copy the **Transaction pooler** connection string (host `…pooler.supabase.com`, port `6543`). Use the pooler, not the direct connection: Vercel functions cannot reach Supabase's IPv6-only direct host.
-3. Replace `[YOUR-PASSWORD]` with your database password.
-4. Optional, recommended: to verify Supabase's TLS certificate, download the CA certificate (Project Settings → Database → SSL configuration) and set its contents as `DATABASE_SSL_CA`. Without it the connection is still encrypted, but the server certificate is not verified.
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
 
-Only the database tables are used: Supabase Auth and Storage are not needed (the app has its own login, and evidence files are stored in Postgres).
+3. Deploy. The first build stops with *"No database connected"*: that is expected.
+4. Connect a database: in the project, open **Storage → Create / Connect Database → Neon**
+   (free tier is enough), connect it to all environments. It sets `DATABASE_URL` itself.
+   (Supabase from the same menu also works: it sets `POSTGRES_URL`, which is used too.
+   Or set `DATABASE_URL` by hand to a Neon pooled or Supabase transaction-pooler string.)
+5. **Deployments → ⋯ → Redeploy.** Every build runs `npm run bootstrap`: it creates or
+   updates the tables and, only when the database has no users, loads the simulated demo
+   accounts (password `Passw0rd!`). Set `SEED_DEMO=false` to start empty. It never wipes data.
+6. Check `https://<backend>.vercel.app/api/auth/me`: it should return JSON.
 
-### 2. Create the tables (and the demo data) from your machine
+`backend/vercel.json` routes every request to `api/index.js` (the Express app).
 
-Generate two secrets once and keep them; you will paste the same values into Vercel:
+For Supabase, optionally set `DATABASE_SSL_CA` to its CA certificate (Project Settings →
+Database → SSL configuration) so the certificate is verified, not only encrypted.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+### 2. Deploy the frontend
 
-Put them in `backend/.env` together with the connection string:
+1. **Add New → Project** again, the same repository, **Root Directory** `frontend`
+   (framework preset: *Next.js*).
+2. Environment variable `BACKEND_URL` = the backend address from step 1, for example
+   `https://rental-passport-api.vercel.app`. The build stops with a clear message if it is missing.
+3. Deploy, open the frontend address and sign in with a demo account, e.g. `admin@demo.rw`.
 
-```
-DATABASE_URL=<your Neon or Supabase pooled connection string>
-DATA_KEY=<first value>
-SESSION_SECRET=<second value>
-```
+`BACKEND_URL` is read when the frontend is built: redeploy the frontend after changing it.
 
-Then:
+### Running the database setup from your machine instead
 
-```bash
-npm run migrate
-```
-
-```bash
-npm run seed
-```
-
-`seed` loads the simulated demo accounts and **erases existing data**: skip it for a real deployment and create the first administrator with the seed's `admin@demo.rw`, or change its password immediately after signing in.
-
-### 3. Deploy the backend
-
-New Vercel project → import this repository → **Root Directory: `backend`** (framework preset: *Other*). Environment variables:
-
-| Name | Value |
-|---|---|
-| `DATABASE_URL` | the pooled connection string (Neon or Supabase) |
-| `DATABASE_SSL_CA` | Supabase only, optional: the CA certificate contents |
-| `DATA_KEY` | the same 64-hex value used when seeding |
-| `SESSION_SECRET` | the same 64-hex value |
-| `NODE_ENV` | `production` |
-
-`backend/vercel.json` routes every request to `api/index.js` (the Express app). Check it with `https://<backend>.vercel.app/api/auth/me`, which should return JSON.
-
-### 4. Deploy the frontend
-
-New Vercel project → same repository → **Root Directory: `frontend`** (framework preset: *Next.js*). Environment variable:
-
-| Name | Value |
-|---|---|
-| `BACKEND_URL` | the backend's URL, e.g. `https://rental-passport-api.vercel.app` (no trailing slash) |
-
-`BACKEND_URL` is read when the frontend is built: redeploy the frontend if you change it.
-
-Open the frontend URL and sign in with a demo account.
+Put `DATABASE_URL`, `DATA_KEY` and `SESSION_SECRET` (the same values as on Vercel) in
+`backend/.env`, then run `npm run migrate`. `npm run seed` reloads the demo data and
+**erases existing data**.
 
 ### Notes
 

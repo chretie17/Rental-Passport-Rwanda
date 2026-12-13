@@ -24,12 +24,19 @@ function secret(name, dataDir) {
   return fs.readFileSync(file, 'utf8').trim();
 }
 
+// The database connection string, from whichever variable the host set:
+// DATABASE_URL (set by hand, or by the Neon integration on Vercel), NETLIFY_DATABASE_URL
+// (Netlify DB), or POSTGRES_URL (the Supabase integration on Vercel).
+function databaseUrlFromEnv() {
+  return process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL || process.env.POSTGRES_URL || null;
+}
+
 function loadConfig(overrides = {}) {
   loadEnvFile(path.join(__dirname, '..', '.env'));
-  // Netlify DB (Neon, created from the Netlify dashboard) provides NETLIFY_DATABASE_URL.
-  if (!process.env.DATABASE_URL && process.env.NETLIFY_DATABASE_URL) process.env.DATABASE_URL = process.env.NETLIFY_DATABASE_URL;
+  const fromIntegration = databaseUrlFromEnv();
+  if (!process.env.DATABASE_URL && fromIntegration) process.env.DATABASE_URL = fromIntegration;
   const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-  if (!process.env.DATABASE_URL && HOSTED) throw new Error('DATABASE_URL must be set (your Neon or Supabase connection string), or add Netlify DB to the site.');
+  if (!process.env.DATABASE_URL && HOSTED) throw new Error('DATABASE_URL must be set (your Neon or Supabase connection string), or connect a Neon / Supabase database to the project.');
   const config = {
     port: parseInt(process.env.PORT || '4000', 10),
     databaseUrl: process.env.DATABASE_URL || 'postgres://rp:rp@localhost:5432/rental_passport',
@@ -44,4 +51,4 @@ function loadConfig(overrides = {}) {
   return config;
 }
 
-module.exports = { loadConfig };
+module.exports = { loadConfig, databaseUrlFromEnv };
