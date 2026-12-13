@@ -103,6 +103,30 @@ npm test
 
 They cover public listings (no personal data, only vacant units, owner-only listing), interest with passport sharing, market-statistics suppression, the contact inbox, payment classification (grace, instalments, arrangements, disputes), access control between users, two-party confirmation, consent grant/withdraw/expiry with logging, lender data minimization, dispute correction as a new version, ledger tamper detection, evidence file validation, and encryption of national IDs.
 
+## Deploying to Netlify (website, API and database on one site)
+
+`netlify.toml` builds the Next.js app from `frontend/` and runs the Express API as a
+Netlify Function (`backend/netlify/functions/api.mjs`) at `/api/*` on the same site, so
+sign-in cookies stay first-party and nothing else needs hosting.
+
+1. **Connect the repository** in Netlify (Add new project → Import from Git). The build
+   settings come from `netlify.toml`; leave them as they are.
+2. **Add a database**, either:
+   - **Netlify DB**: in the Netlify dashboard, add the Neon extension / Netlify DB to the
+     site (or run `npx netlify db init` in the repository). It sets `NETLIFY_DATABASE_URL`
+     for you, and the backend uses it automatically; or
+   - your own **Neon or Supabase** database: set `DATABASE_URL` to its connection string.
+3. **Set the secrets** (Site configuration → Environment variables), each 64 hex characters,
+   generated with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`:
+   - `SESSION_SECRET`
+   - `DATA_KEY` (encrypts national IDs; keep it safe, and never change it once there is data)
+4. **Deploy** (Deploys → Trigger deploy). Each build creates or updates the tables, and loads
+   the simulated demo accounts (password `Passw0rd!`) only when the database has no users yet;
+   set `SEED_DEMO=false` to skip the demo data. An existing database is never wiped.
+
+If the API answers "The Rental Passport API is not configured yet", the message names the
+missing variable: add it and deploy again.
+
 ## Deploying to Vercel with Neon or Supabase
 
 The repository deploys as **two Vercel projects** from the same Git repository, plus one Postgres database on **Neon** or **Supabase** (both work; pick one).

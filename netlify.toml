@@ -1,6 +1,20 @@
-# The site is the Next.js app in frontend/. The Express API in backend/ is
-# deployed separately; Next.js proxies /api/* to it via BACKEND_URL.
+# One Netlify site runs everything:
+#   - the Next.js app in frontend/ (public website + signed-in app)
+#   - the Express API in backend/, as the Netlify Function backend/netlify/functions/api.mjs at /api/*
+#
+# Site environment variables (Site configuration > Environment variables):
+#   SESSION_SECRET, DATA_KEY  64 hex characters each (required)
+#   DATABASE_URL              Neon/Supabase connection string, or leave unset and add Netlify DB
+#                             (it provides NETLIFY_DATABASE_URL automatically)
+#   SEED_DEMO=false           optional: do not load demo data into an empty database
+#
+# Each build installs the backend, updates the database schema, and loads demo data
+# only if the database has no users yet.
 [build]
   base = "frontend"
-  command = "npm run build"
+  command = "npm install --prefix ../backend --omit=dev && npm run bootstrap --prefix ../backend && npm run build"
   publish = ".next"
+
+[functions]
+  # Relative to the base directory (frontend/).
+  directory = "../backend/netlify/functions"

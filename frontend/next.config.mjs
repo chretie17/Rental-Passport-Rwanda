@@ -2,9 +2,9 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** @type {import('next').NextConfig} */
-// On Netlify (outside `netlify dev`) there is no backend on localhost, so without
-// BACKEND_URL the proxy is skipped and app/api/[...path]/route.js answers instead
-// with a clear "backend not connected" error. Locally it still defaults to :4000.
+// On Netlify the Express API runs on the same site as a Netlify Function
+// (backend/netlify/functions/api.mjs, see netlify.toml), so no proxy is needed there
+// unless BACKEND_URL points at a separately hosted API. Locally it defaults to :4000.
 const onNetlify = process.env.NETLIFY === 'true' && !process.env.NETLIFY_DEV;
 const backend = process.env.BACKEND_URL || (onNetlify ? null : 'http://localhost:4000');
 

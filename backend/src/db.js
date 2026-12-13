@@ -33,7 +33,7 @@ function connectionOptions(connectionString) {
 
 function createDb(connectionString) {
   // Small pool on serverless (each function instance holds its own). Use the provider's pooled connection string.
-  const pool = new Pool({ ...connectionOptions(connectionString), max: process.env.VERCEL ? 3 : 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
+  const pool = new Pool({ ...connectionOptions(connectionString), max: process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME ? 3 : 10, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 });
   const db = wrap(pool);
   db.pool = pool;
 

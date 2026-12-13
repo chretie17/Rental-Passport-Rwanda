@@ -10,7 +10,9 @@ function loadEnvFile(file) {
   }
 }
 
-const HOSTED = !!process.env.VERCEL || process.env.NODE_ENV === 'production';
+// Vercel functions set VERCEL; Netlify Functions run on AWS Lambda.
+const SERVERLESS = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME || !!process.env.NETLIFY;
+const HOSTED = SERVERLESS || process.env.NODE_ENV === 'production';
 
 // Secrets: taken from the environment. In local development only, they are generated once into data/ (git-ignored).
 function secret(name, dataDir) {
@@ -24,13 +26,15 @@ function secret(name, dataDir) {
 
 function loadConfig(overrides = {}) {
   loadEnvFile(path.join(__dirname, '..', '.env'));
+  // Netlify DB (Neon, created from the Netlify dashboard) provides NETLIFY_DATABASE_URL.
+  if (!process.env.DATABASE_URL && process.env.NETLIFY_DATABASE_URL) process.env.DATABASE_URL = process.env.NETLIFY_DATABASE_URL;
   const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-  if (!process.env.DATABASE_URL && HOSTED) throw new Error('DATABASE_URL must be set (your Neon connection string).');
+  if (!process.env.DATABASE_URL && HOSTED) throw new Error('DATABASE_URL must be set (your Neon or Supabase connection string), or add Netlify DB to the site.');
   const config = {
     port: parseInt(process.env.PORT || '4000', 10),
     databaseUrl: process.env.DATABASE_URL || 'postgres://rp:rp@localhost:5432/rental_passport',
     production: HOSTED,
-    serverless: !!process.env.VERCEL,
+    serverless: SERVERLESS,
     dataDir,
     sessionSecret: secret('SESSION_SECRET', dataDir),
     dataKey: Buffer.from(secret('DATA_KEY', dataDir), 'hex'),
